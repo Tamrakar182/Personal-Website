@@ -1,11 +1,15 @@
-:root {
-    --apps-cover: #d8caff;
+@view-transition {
+    navigation: auto;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --apps-cover: #10062d;
-    }
+:root {
+    --apps-cover: #d8caff;
+    --community-cover: #f0f0f0;
+}
+
+:root:where([data-scheme="dark"]) {
+    --apps-cover: #10062d;
+    --community-cover: #1e1e1e;
 }
 
 .apps-burst,
@@ -28,10 +32,60 @@
     visibility: visible;
 }
 
-html.is-returning-from-apps::before {
+.burst-stickers {
+    --size: clamp(64px, 9vw, 130px);
+    position: fixed;
+    inset: 0;
+    z-index: 9002;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.burst-stickers > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: auto;
+    max-width: none;
+    height: var(--size);
+    overflow: visible;
+    stroke: #1e1e1e;
+    stroke-width: 6px;
+    stroke-linejoin: round;
+    will-change: transform;
+}
+
+.burst-stickers > .is-large {
+    height: calc(var(--size) * 1.7);
+}
+
+html[data-shrinking-page]::view-transition-group(root) {
+    animation: none;
+}
+
+html[data-shrinking-page]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html[data-shrinking-page]::view-transition-old(root) {
+    animation: hold-page 2s both !important;
+    z-index: 1;
+    mix-blend-mode: normal;
+}
+
+@keyframes hold-page {
+    from, to { opacity: 1; }
+}
+
+html[data-returning-from]::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 9000;
     background: var(--apps-cover);
+}
+
+html[data-returning-from="community"]::before {
+    background: var(--community-cover);
 }

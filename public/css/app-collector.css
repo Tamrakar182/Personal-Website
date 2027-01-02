@@ -1,6 +1,10 @@
 :root {
-    color-scheme: light dark;
+    color-scheme: light;
     --ink: var(--md-sys-color-on-surface);
+}
+
+:root:where([data-scheme="dark"]) {
+    color-scheme: dark;
 }
 
 html {

@@ -1,5 +1,5 @@
 :root {
-    color-scheme: light dark;
+    color-scheme: light;
     --ground: #edeeef;
     --card: #fff;
     --ink: #1a1b1d;
@@ -10,17 +10,16 @@
     --tint: #f7d2c8;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --ground: #121315;
-        --card: #1f2023;
-        --ink: #ebecee;
-        --quiet: #aeb1b5;
-        --line: #37393d;
-        --accent: #ff8f74;
-        --on-accent: #4a0c00;
-        --tint: #55291f;
-    }
+:root:where([data-scheme="dark"]) {
+    color-scheme: dark;
+    --ground: #121315;
+    --card: #1f2023;
+    --ink: #ebecee;
+    --quiet: #aeb1b5;
+    --line: #37393d;
+    --accent: #ff8f74;
+    --on-accent: #4a0c00;
+    --tint: #55291f;
 }
 
 html {

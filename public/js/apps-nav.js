@@ -8,7 +8,10 @@
         return tile;
     }
 
-    if (document.currentScript.dataset.page === "apps") {
+    const isAppsPage = document.currentScript.dataset.page === "apps";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    if (isAppsPage) {
         const arrived = sessionStorage.getItem("appsArrived") === "1";
         if (window.parent !== window) root.dataset.enter = "waiting";
         else if (!arrived) root.dataset.enter = "plain";
@@ -21,6 +24,7 @@
         const { pathname } = new URL(target);
         if (pathname === "/") sessionStorage.setItem("appsReturn", "1");
         if (!event.viewTransition) return;
+        if (pathname === "/" && isAppsPage && !reducedMotion.matches) return;
         if (!pathname.startsWith("/apps/")) {
             event.viewTransition.ready.catch(() => {});
             event.viewTransition.skipTransition();

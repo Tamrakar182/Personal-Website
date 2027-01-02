@@ -32,10 +32,21 @@
     <link rel="stylesheet" href="/public/css/expressive.css" />
     <link rel="stylesheet" href="/public/css/apps-burst.css" />
     <link rel="prefetch" href="/apps/" />
+    <script src="/public/js/theme.js"></script>
     <script>
-        if (sessionStorage.getItem("appsReturn") === "1") {
-            document.documentElement.classList.add("is-returning-from-apps");
+        for (const page of ["apps", "community"]) {
+            if (sessionStorage.getItem(`${page}Return`) === "1") document.documentElement.dataset.returningFrom = page;
         }
+        window.addEventListener("pagereveal", ({ viewTransition }) => {
+            if (!viewTransition) return;
+            viewTransition.ready.catch(() => {});
+            window.returnTransition = viewTransition;
+            document.documentElement.dataset.shrinkingPage = "";
+            viewTransition.finished.finally(() => {
+                delete window.returnTransition;
+                delete document.documentElement.dataset.shrinkingPage;
+            });
+        });
     </script>
 </head>
 
@@ -67,6 +78,13 @@
             </ul>
         </section>
 
+        <p>
+            More about me:
+            <a href="/apps/" id="appsLink" data-burst="apps" data-rims="#7c4dff #ffca42 #ff5c9d">Apps I’ve made</a>
+            ·
+            <a href="/community/" id="communityLink" data-burst="community" data-rims="#4285f4 #ea4335 #f9ab00 #34a853">Community</a>
+        </p>
+
         <div>
             <div>
                 Quick links:
@@ -81,12 +99,17 @@
                 <a href="/public/cv.pdf" target="_blank" rel="noopener noreferrer">
                     CV
                 </a>
-                ·
-                <a href="/apps/" id="appsLink">
-                    Apps
-                </a>
             </div>
         </div>
+
+        <p class="theme-choices" role="group" aria-label="Theme">
+            Theme:
+            <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+            ·
+            <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+            ·
+            <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </p>
     </main>
 
     <button class="easter-egg" type="button" aria-label="Access hidden YoRHa archive"
@@ -312,6 +335,7 @@
             await navigateToNier();
         });
     </script>
+    <script src="/public/js/burst-kits.js"></script>
     <script src="/public/js/apps-burst.js"></script>
 </body>
 

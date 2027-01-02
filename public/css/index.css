@@ -1,10 +1,24 @@
+:root {
+    color-scheme: light;
+    --ground: #ffffff;
+    --text: #444;
+    --egg-label: 68, 68, 68;
+}
+
+:root:where([data-scheme="dark"]) {
+    color-scheme: dark;
+    --ground: #161616;
+    --text: #cfcfcf;
+    --egg-label: 207, 207, 207;
+}
+
 * {
     box-sizing: border-box;
 }
 
 html {
     min-height: 100%;
-    background: #ffffff;
+    background: var(--ground);
 }
 
 body {
@@ -12,10 +26,10 @@ body {
     max-width: 650px;
     line-height: 1.6;
     font-size: 18px;
-    color: #444;
+    color: var(--text);
     padding: 0 10px;
     font-family: serif;
-    background: #ffffff;
+    background: var(--ground);
 }
 
 h1,
@@ -26,6 +40,20 @@ h3 {
 
 a {
     color: inherit;
+}
+
+.theme-choices button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.theme-choices button[aria-pressed="true"] {
+    text-decoration: none;
 }
 
 .easter-egg {
@@ -62,6 +90,11 @@ a {
     outline: none;
 }
 
+[data-scheme="dark"] .easter-egg {
+    filter: grayscale(1) contrast(1.5) invert(1);
+    mix-blend-mode: screen;
+}
+
 .easter-egg::before {
     content: "YoRHa";
     position: absolute;
@@ -72,14 +105,14 @@ a {
     font-size: 9px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: rgba(68, 68, 68, 0);
+    color: rgba(var(--egg-label), 0);
     white-space: nowrap;
     transition: color 160ms ease;
 }
 
 .easter-egg:hover::before,
 .easter-egg:focus-visible::before {
-    color: rgba(68, 68, 68, 0.5);
+    color: rgba(var(--egg-label), 0.5);
 }
 
 body.is-transitioning-to-nier main,
