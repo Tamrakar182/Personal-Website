@@ -1,11 +1,11 @@
 {
   "name": "Manjul Tamrakar",
   "short_name": "Tamrakar",
-  "description": "Personal website of Manjul Tamrakar",
+  "description": "Software engineer from Lalitpur, Nepal",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#08090a",
-  "theme_color": "#08090a",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "orientation": "portrait-primary",
   "icons": [
     {
