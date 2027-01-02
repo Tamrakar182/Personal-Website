@@ -1,14 +1,39 @@
+@font-face {
+    font-family: "Hanken Grotesk";
+    src: url("/public/fonts/HankenGrotesk.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Gochi Hand";
+    src: url("/public/fonts/GochiHand.woff2") format("woff2");
+    font-display: swap;
+}
+
 :root {
     color-scheme: light;
     --ground: #ffffff;
-    --text: #444;
+    --text: #4b4b4b;
+    --ink: #161616;
+    --yellow: #f3d566;
+    --green: #6ba985;
+    --red: #d9706a;
+    --white: #eceff9;
+    --blue: #6b90d3;
     --egg-label: 68, 68, 68;
 }
 
 :root:where([data-scheme="dark"]) {
     color-scheme: dark;
     --ground: #161616;
-    --text: #cfcfcf;
+    --text: #c4c4c4;
+    --ink: #f4f4f4;
+    --yellow: #94761f;
+    --green: #2f6d4b;
+    --red: #98413d;
+    --white: #5b5f6e;
+    --blue: #36589f;
     --egg-label: 207, 207, 207;
 }
 
@@ -23,38 +48,236 @@ html {
 }
 
 body {
-    margin: 40px auto;
-    max-width: 650px;
-    line-height: 1.6;
-    font-size: 18px;
+    margin: 0 auto;
+    max-width: 720px;
+    padding: 0 20px;
+    overflow-x: clip;
+    font: 400 1.125rem/1.55 "Hanken Grotesk", system-ui, sans-serif;
     color: var(--text);
-    padding: 0 10px;
-    font-family: serif;
     background: var(--ground);
 }
 
 h1,
 h2,
-h3 {
-    line-height: 1.2;
+p,
+ul {
+    margin: 0;
 }
 
 a {
     color: inherit;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
 }
 
-.theme-choices button {
+.flags {
+    display: block;
+    width: min(100vw, 720px);
+    margin-left: calc(50% - min(50vw, 360px));
+    overflow: visible;
+    fill: var(--ink);
+}
+
+@media (max-width: 720px) {
+    .far {
+        display: none;
+    }
+}
+
+header {
+    position: relative;
+    padding-top: clamp(28px, 6vw, 48px);
+}
+
+h1 {
+    font-size: clamp(3.5rem, 17.5vw, 7.25rem);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.06em;
+    color: var(--ink);
+}
+
+.portrait {
+    position: relative;
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    margin: -0.35em 0 -0.12em 0.02em;
+    vertical-align: -0.16em;
+}
+
+.portrait img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.eyes {
+    transform-origin: 41% 60%;
+}
+
+.role {
+    margin-top: 20px;
+    font-size: clamp(1.5rem, 5vw, 1.9rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+h2,
+.role em,
+.hello {
+    font-family: "Gochi Hand", cursive;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.role em {
+    font-size: 1.22em;
+}
+
+section {
+    margin-top: 40px;
+}
+
+h2 {
+    margin-bottom: 8px;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    color: var(--ink);
+}
+
+section > p:not([class]) {
+    max-width: 34em;
+}
+
+.doodle {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    fill: var(--ink);
+}
+
+.skills {
+    display: grid;
+    gap: 10px;
     padding: 0;
+    list-style: none;
+}
+
+.skills li,
+.more a {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.skills span {
+    line-height: 1.35;
+}
+
+.skills b {
+    margin-right: 4px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 36px;
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+}
+
+.more a,
+.links a {
+    padding: 6px 0;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+footer {
+    margin-top: 56px;
+}
+
+.theme-switch {
+    position: absolute;
+    top: 20px;
+    right: -6px;
+    display: grid;
+    justify-items: center;
+    width: 56px;
+    padding: 4px 0;
     border: 0;
     background: none;
-    color: inherit;
-    font: inherit;
-    text-decoration: underline;
+    color: var(--ink);
+    font: 400 1.05rem/1 "Gochi Hand", cursive;
     cursor: pointer;
 }
 
-.theme-choices button[aria-pressed="true"] {
-    text-decoration: none;
+.theme-switch .doodle {
+    width: 40px;
+    height: 40px;
+}
+
+@media (max-width: 600px) {
+    .theme-switch {
+        top: auto;
+        right: -4px;
+        bottom: -7px;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        place-content: center;
+    }
+
+    .theme-switch span {
+        display: none;
+    }
+}
+
+a:focus-visible,
+.theme-switch:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+.hello {
+    font-size: 1.6rem;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--ink);
+    rotate: -2deg;
+}
+
+.hills {
+    display: block;
+    width: 100%;
+    aspect-ratio: 680 / 194;
+    margin-top: 6px;
+    fill: var(--ink);
+}
+
+@keyframes wiggle {
+    0%, 100% { rotate: -5deg; }
+    50% { rotate: 5deg; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .skills li:hover .doodle,
+    .more a:hover .doodle,
+    .theme-switch:hover .doodle {
+        animation: wiggle 360ms steps(2, jump-none) infinite;
+    }
 }
 
 .easter-egg {
@@ -123,6 +346,6 @@ a {
 }
 
 a:active,
-.theme-choices button:active {
+.theme-switch:active {
     opacity: 0.6;
 }
