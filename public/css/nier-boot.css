@@ -1,0 +1,224 @@
+.boot {
+    --scale: clamp(0.72px, min(100vw / 1280, 100vh / 720), 1.6px);
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow: hidden;
+    background: #000;
+    color: var(--yorha-text);
+    font-family: "Rodin Pro", sans-serif;
+    cursor: pointer;
+    animation: boot-appear 260ms ease-out both;
+}
+
+.boot[hidden] {
+    display: none;
+}
+
+.boot-screen {
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(0deg, rgb(0 0 0 / 0.36) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgb(0 0 0 / 0.3) 0 1px, transparent 1px 3px),
+        radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / 0.38) 100%),
+        var(--yorha-black);
+    opacity: 0;
+    transition: opacity 420ms linear;
+}
+
+.boot.is-on .boot-screen {
+    opacity: 1;
+}
+
+.boot-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(0deg, rgb(0 0 0 / 0.13) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px);
+    pointer-events: none;
+}
+
+.boot-logo {
+    position: absolute;
+    top: 49%;
+    left: 49%;
+    width: min(46vw, 82vh);
+    height: auto;
+    translate: -50% -50%;
+    opacity: 0;
+    transition: opacity 500ms linear 260ms;
+}
+
+.boot.is-on .boot-logo {
+    opacity: 0.34;
+}
+
+.boot-title,
+.boot-lines,
+.boot-skip {
+    position: absolute;
+    margin: 0;
+    text-shadow:
+        calc(var(--scale) * -1.3) 0 rgb(64 255 240 / 0.5),
+        calc(var(--scale) * 1.3) 0 rgb(255 50 50 / 0.45),
+        0 0 calc(var(--scale) * 7) rgb(228 223 211 / 0.28);
+    white-space: nowrap;
+}
+
+.boot-title {
+    top: calc(var(--scale) * 46);
+    left: calc(var(--scale) * 68);
+    font-size: calc(var(--scale) * 40);
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+}
+
+.boot-title small {
+    margin-left: -0.35em;
+    font-size: 0.5em;
+    letter-spacing: 0.08em;
+}
+
+.boot-lines {
+    top: calc(var(--scale) * 122);
+    left: calc(var(--scale) * 86);
+    padding: 0;
+    list-style: none;
+    font-size: calc(var(--scale) * 16.5);
+    line-height: calc(var(--scale) * 28);
+    letter-spacing: 0.07em;
+    -webkit-text-stroke: 0.35px currentColor;
+}
+
+.boot-lines li {
+    height: calc(var(--scale) * 28);
+    animation: boot-line 110ms linear both;
+}
+
+.boot .is-torn {
+    transform: translateX(-0.15em) skewX(-14deg);
+}
+
+.boot-lines .is-waiting::after {
+    content: "_";
+    animation: boot-cursor 360ms steps(1, end) infinite;
+}
+
+.boot-disc {
+    position: absolute;
+    top: calc(var(--scale) * 36);
+    right: calc(var(--scale) * 78);
+    width: calc(var(--scale) * 36);
+    fill: none;
+    stroke: var(--yorha-black);
+    stroke-width: 1.5;
+    filter: drop-shadow(-1px 1px 0 rgb(255 50 50 / 0.55)) drop-shadow(1px -1px 0 rgb(64 255 240 / 0.5));
+}
+
+.boot-disc .boot-disc-plate {
+    fill: #b8b1a1;
+    stroke: none;
+}
+
+.boot-disc .boot-disc-sweep {
+    stroke-width: 5;
+    stroke-dasharray: 26 74;
+    opacity: 0.5;
+    transform-origin: center;
+    animation: boot-spin 1s linear infinite;
+}
+
+.boot-skip .for-touch {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .boot-skip .for-touch {
+        display: inline;
+    }
+
+    .boot-skip .for-keys {
+        display: none;
+    }
+}
+
+.boot-skip {
+    right: calc(var(--scale) * 78);
+    bottom: calc(var(--scale) * 46);
+    font-size: max(12px, calc(var(--scale) * 13));
+    letter-spacing: 0.08em;
+    opacity: 0.5;
+}
+
+html[data-from-nier]::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #000;
+    pointer-events: none;
+    animation: boot-appear 520ms ease-in 60ms reverse both;
+}
+
+@keyframes boot-appear {
+    from { opacity: 0; }
+}
+
+@keyframes boot-line {
+    from { opacity: 0.25; }
+}
+
+@keyframes boot-cursor {
+    50% { opacity: 0; }
+}
+
+@keyframes boot-spin {
+    to { transform: rotate(1turn); }
+}
+
+@media (max-width: 680px) {
+    .boot {
+        --scale: clamp(0.8px, min(100vw / 400, 100vh / 720), 1.3px);
+    }
+
+    .boot-title {
+        left: calc(var(--scale) * 24);
+        font-size: calc(var(--scale) * 24);
+    }
+
+    .boot-lines {
+        left: calc(var(--scale) * 30);
+        font-size: calc(var(--scale) * 14);
+    }
+
+    .boot-disc {
+        top: calc(var(--scale) * 46);
+        right: calc(var(--scale) * 24);
+        width: calc(var(--scale) * 30);
+    }
+
+    .boot-skip {
+        right: calc(var(--scale) * 24);
+    }
+
+    .boot-logo {
+        left: 50%;
+        width: 82vw;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .boot,
+    .boot *,
+    html[data-from-nier]::after {
+        animation: none !important;
+        transition: none;
+    }
+
+    html[data-from-nier]::after {
+        display: none;
+    }
+}

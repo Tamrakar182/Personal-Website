@@ -29,6 +29,7 @@
 
     <link rel="stylesheet" href="/public/css/nier-shared.css" />
     <link rel="stylesheet" href="/public/css/index.css" />
+    <link rel="stylesheet" href="/public/css/nier-boot.css" />
     <link rel="stylesheet" href="/public/css/expressive.css" />
     <link rel="stylesheet" href="/public/css/apps-burst.css" />
     <link rel="prefetch" href="/apps/" />
@@ -37,6 +38,7 @@
         for (const page of ["apps", "community"]) {
             if (sessionStorage.getItem(`${page}Return`) === "1") document.documentElement.dataset.returningFrom = page;
         }
+        if (sessionStorage.getItem("nierReturn") === "1") document.documentElement.dataset.fromNier = "";
         window.addEventListener("pagereveal", ({ viewTransition }) => {
             if (!viewTransition) return;
             viewTransition.ready.catch(() => {});
@@ -116,225 +118,22 @@
         title="Access hidden YoRHa archive" id="nierEgg">
     </button>
 
-    <div class="nier-loader" id="nierLoader" aria-hidden="true">
-        <div class="nier-loader-bg-logo" aria-hidden="true"></div>
-        <div class="nier-noise" aria-hidden="true"></div>
-        <div class="nier-glitch-slice" aria-hidden="true"></div>
-        <div class="nier-mini-reticle" aria-hidden="true"></div>
-
-        <div class="nier-boot-content">
-            <div class="nier-heading-row">
-                <div class="nier-loading-title">LOADING</div>
-                <div class="nier-loading-subtitle" id="nierBootSubtitle"> - BOOTING SYSTEM..</div>
-            </div>
-
-            <div class="nier-terminal" id="nierTerminal" aria-live="polite"></div>
+    <div class="boot" id="boot" role="status" aria-label="Loading the YoRHa archive" hidden>
+        <div class="boot-screen">
+            <img class="boot-logo" data-src="/public/image/yorha.webp" width="1100" height="349" alt="" />
+            <svg class="boot-disc" viewBox="0 0 40 40" aria-hidden="true">
+                <circle class="boot-disc-plate" cx="20" cy="20" r="18.5" />
+                <circle cx="20" cy="20" r="15.5" />
+                <circle class="boot-disc-sweep" cx="20" cy="20" r="12" pathLength="100" />
+                <circle cx="20" cy="20" r="7.5" />
+            </svg>
+            <p class="boot-title" aria-hidden="true"><span>LOADING</span> <small>- BOOTING SYSTEM<span id="bootDots"></span></small></p>
+            <ol class="boot-lines" id="bootLines" aria-hidden="true"></ol>
+            <p class="boot-skip" aria-hidden="true"><span class="for-keys">Press any key to skip</span><span class="for-touch">Tap to skip</span></p>
         </div>
     </div>
 
-    <div class="nier-transition-cover" id="nierTransitionCover" aria-hidden="true"></div>
-
-    <script>
-        function wait(ms) {
-            return new Promise((resolve) => setTimeout(resolve, ms));
-        }
-
-        function nextFrame() {
-            return new Promise((resolve) => requestAnimationFrame(() => resolve()));
-        }
-
-        async function waitForPaint(frames = 2) {
-            for (let i = 0; i < frames; i++) {
-                await nextFrame();
-            }
-        }
-
-        function supportsCrossDocumentViewTransitions() {
-            return (
-                CSS.supports("view-transition-name: root") &&
-                !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-            );
-        }
-
-        const nierEgg = document.getElementById("nierEgg");
-        const nierLoader = document.getElementById("nierLoader");
-        const nierTerminal = document.getElementById("nierTerminal");
-        const nierBootSubtitle = document.getElementById("nierBootSubtitle");
-        const nierTransitionCover = document.getElementById("nierTransitionCover");
-
-        const nierBootLines = [
-            "Commencing System Check",
-            "Memory Unit: Green",
-            "Initializing Tactics Log",
-            "Loading Geographic Data",
-            "Vitals: Green",
-            "Remaining MP: 100%",
-            "Black Box Temperature: Normal",
-            "Black Box Internal Pressure: Normal",
-            "Activating IFF",
-            "Activating FCS",
-            "Initializing Pod Connection",
-            "Launching DBU Setup",
-            "Activating Inertia Control System",
-            "Activating Environmental Sensors",
-            "Equipment Authentication: Complete",
-            "Equipment Status: Green",
-            "All Systems Green",
-            "Combat Preparations Complete_"
-        ];
-
-        let isNierLoading = false;
-
-        function resetNierTransitionState() {
-            isNierLoading = false;
-
-            document.body.classList.remove("is-transitioning-to-nier");
-
-            nierTerminal.textContent = "";
-
-            nierLoader.classList.remove("is-active", "is-transition-preview");
-            nierLoader.setAttribute("aria-hidden", "true");
-
-            nierTransitionCover.classList.remove("is-active", "is-returning");
-        }
-
-        async function playNierReturnReveal() {
-            resetNierTransitionState();
-
-            if (supportsCrossDocumentViewTransitions()) {
-                return;
-            }
-
-            nierTransitionCover.classList.add("is-returning");
-
-            await wait(640);
-            nierTransitionCover.classList.remove("is-returning");
-        }
-
-        window.addEventListener("pageshow", () => {
-            if (sessionStorage.getItem("nierReturnTransition") === "1") {
-                sessionStorage.removeItem("nierReturnTransition");
-                playNierReturnReveal();
-                return;
-            }
-
-            resetNierTransitionState();
-        });
-
-        function createTerminalLine() {
-            const line = document.createElement("div");
-            line.className = "nier-line";
-
-            const text = document.createElement("span");
-
-            const cursor = document.createElement("span");
-            cursor.className = "cursor";
-            cursor.textContent = "_";
-
-            line.append(text, cursor);
-            nierTerminal.appendChild(line);
-
-            return { line, text, cursor };
-        }
-
-        async function typeLine(value, charDelay = 18) {
-            const { line, text, cursor } = createTerminalLine();
-            line.classList.add("is-visible");
-
-            for (let i = 0; i < value.length; i++) {
-                text.textContent += value[i];
-
-                const glyph = value[i];
-                const delay = glyph === " " ? charDelay * 0.45 : charDelay + Math.random() * 18;
-
-                await wait(delay);
-            }
-
-            cursor.remove();
-            await wait(42 + Math.random() * 58);
-        }
-
-        async function scrambleSubtitle() {
-            const states = [
-                " - BOOTING SYSTEM..",
-                " - BOOTING SYSTEM..",
-                " - BOOTING SYSTEM._",
-                " - BOOTING SYSTEM.."
-            ];
-
-            for (const state of states) {
-                nierBootSubtitle.textContent = state;
-                await wait(95);
-            }
-        }
-
-        async function waitForFullscreenPreview() {
-            document.body.classList.add("is-transitioning-to-nier");
-
-            nierLoader.classList.remove("is-active");
-            nierLoader.classList.add("is-transition-preview");
-            nierLoader.setAttribute("aria-hidden", "false");
-
-            await waitForPaint(2);
-
-            const previewAnimations = nierLoader
-                .getAnimations({ subtree: true })
-                .filter((animation) => {
-                    const name = animation.animationName || "";
-                    return name === "yorhaPreviewSettle" || name === "previewContentFade";
-                });
-
-            if (previewAnimations.length > 0) {
-                await Promise.race([
-                    Promise.allSettled(previewAnimations.map((animation) => animation.finished)),
-                    wait(460)
-                ]);
-            } else {
-                await wait(180);
-            }
-
-            await waitForPaint(2);
-        }
-
-        async function navigateToNier() {
-            sessionStorage.setItem("nierRevealTransition", "1");
-
-            await waitForFullscreenPreview();
-
-            if (!supportsCrossDocumentViewTransitions()) {
-                nierTransitionCover.classList.add("is-active");
-                await wait(620);
-            }
-
-            window.location.href = "/nier.html";
-        }
-
-        nierEgg.addEventListener("click", async () => {
-            if (isNierLoading) return;
-
-            isNierLoading = true;
-
-            nierTerminal.textContent = "";
-            nierLoader.classList.remove("is-transition-preview");
-            nierTransitionCover.classList.remove("is-active", "is-returning");
-
-            nierLoader.classList.add("is-active");
-            nierLoader.setAttribute("aria-hidden", "false");
-
-            await wait(360);
-            await scrambleSubtitle();
-            await wait(120);
-
-            for (const [index, line] of nierBootLines.entries()) {
-                const isFinal = index === nierBootLines.length - 1;
-                await typeLine(line, isFinal ? 24 : 13);
-            }
-
-            await wait(240);
-
-            await navigateToNier();
-        });
-    </script>
+    <script src="/public/js/nier-boot.js"></script>
     <script src="/public/js/burst-kits.js"></script>
     <script src="/public/js/apps-burst.js"></script>
 </body>
