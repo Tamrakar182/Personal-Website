@@ -33,14 +33,28 @@
 }
 
 .apps-burst.is-shape {
-    inset: auto;
-    will-change: transform;
+    inset: 0 auto auto 0;
+    will-change: transform, opacity;
 }
 
-.apps-preview.is-faded {
-    visibility: visible;
-    opacity: 0;
+.is-parked {
+    opacity: 0.001;
     will-change: opacity;
+}
+
+.apps-preview.is-kept {
+    visibility: visible;
+    opacity: 0.001;
+    will-change: opacity;
+}
+
+.apps-preview.is-kept.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.has-open-page {
+    overflow: hidden;
 }
 
 .burst-stickers {
@@ -64,13 +78,6 @@
     stroke-width: 6px;
     stroke-linejoin: round;
     will-change: transform;
-}
-
-.burst-stickers img {
-    display: block;
-    width: auto;
-    max-width: none;
-    height: 100%;
 }
 
 .burst-stickers > .is-large {

@@ -172,6 +172,11 @@ time {
     .hero img {
         animation-name: photo-rise;
     }
+
+    [data-enter="waiting"] .hero *,
+    [data-enter="burst"] .hero * {
+        will-change: transform, translate, opacity;
+    }
 }
 
 @keyframes photo-rise {

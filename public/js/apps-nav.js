@@ -10,6 +10,7 @@
 
     const isAppsPage = document.currentScript.dataset.page === "apps";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
     if (isAppsPage) {
         const arrived = sessionStorage.getItem("appsArrived") === "1";
@@ -18,13 +19,20 @@
         if (window.parent === window) sessionStorage.removeItem("appsArrived");
     }
 
+    const ownPath = window.location.pathname;
+    window.addEventListener("popstate", () => {
+        if (window.location.pathname === ownPath) return;
+        if (window.location.pathname === "/") sessionStorage.setItem("appsReturn", "1");
+        window.location.reload();
+    });
+
     window.addEventListener("pageswap", (event) => {
         const target = event.activation?.entry?.url;
         if (!target) return;
         const { pathname } = new URL(target);
         if (pathname === "/") sessionStorage.setItem("appsReturn", "1");
         if (!event.viewTransition) return;
-        if (pathname === "/" && isAppsPage && !reducedMotion.matches) return;
+        if (pathname === "/" && isAppsPage && !reducedMotion.matches && !isTouch) return;
         if (!pathname.startsWith("/apps/")) {
             event.viewTransition.ready.catch(() => {});
             event.viewTransition.skipTransition();

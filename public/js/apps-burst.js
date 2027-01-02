@@ -9,8 +9,14 @@
     const RIM_SPEED_STEP = 2.5;
     const PAGE_SPEED = 8.5;
     const RETURN_EASING = "cubic-bezier(0.15, 0.3, 0.6, 0.9)";
-    const RETURN_HEAD_START = isTouch ? 270 : 130;
-    const SHAPE_RADIUS = 200;
+    const RETURN_HEAD_START = 130;
+    const TOUCH_RETURN_HEAD_START = 270;
+    const OPEN_TIME = 820;
+    const RETURN_TIME = 720;
+    const SHAPE_RADIUS = 130;
+    const SHAPE_PIXELS = 768;
+    const STICKER_PIXELS = 224;
+    const LARGE_STICKER_PIXELS = 352;
     const PAGE_FADE = { delay: 170, duration: 170, easing: "linear", fill: "both" };
     const RETURN_FADE = { duration: 130, easing: "linear", fill: "both" };
 
@@ -64,27 +70,38 @@
         }));
     }
 
-    function scaling(center, duration, speed, { from }) {
-        const corner = Math.hypot(Math.max(center.x, innerWidth - center.x), Math.max(center.y, innerHeight - center.y));
+    function scaling({ x, y }, duration, speed, { from }) {
+        const corner = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
         const radius = (corner / innerRadius(from)) * 1.04;
         const end = settle(duration / 1000, speed);
         return Array.from({ length: 41 }, (_, index) => {
             const progress = Math.min(1, settle(((index / 40) * duration) / 1000, speed) / end);
             const scale = (START_RADIUS + (radius - START_RADIUS) * progress) / SHAPE_RADIUS;
-            return { transform: `rotate(${(progress * 1.9).toFixed(3)}rad) scale(${scale.toFixed(4)})` };
+            return { transform: `translate(${(x - SHAPE_RADIUS).toFixed(1)}px, ${(y - SHAPE_RADIUS).toFixed(1)}px) rotate(${(progress * 1.9).toFixed(3)}rad) scale(${scale.toFixed(4)})` };
         });
     }
 
-    function addShape(color, { x, y }, { from }) {
-        const shape = addLayer(color);
-        shape.classList.add("is-shape");
-        Object.assign(shape.style, {
-            left: `${x - SHAPE_RADIUS}px`,
-            top: `${y - SHAPE_RADIUS}px`,
-            width: `${SHAPE_RADIUS * 2}px`,
-            height: `${SHAPE_RADIUS * 2}px`,
-            clipPath: `polygon(${from.map(([px, py]) => `${((px + 1) * 50).toFixed(2)}% ${((py + 1) * 50).toFixed(2)}%`).join(",")})`
-        });
+    function drawShape(shape, color, { from }) {
+        const fill = color.startsWith("--") ? styles.getPropertyValue(color).trim() : color;
+        if (shape.dataset.fill === fill) return;
+        shape.dataset.fill = fill;
+        const context = shape.getContext("2d");
+        const radius = SHAPE_PIXELS / 2;
+        context.clearRect(0, 0, SHAPE_PIXELS, SHAPE_PIXELS);
+        context.fillStyle = fill;
+        context.beginPath();
+        from.forEach(([x, y]) => context.lineTo((x + 1) * radius, (y + 1) * radius));
+        context.fill();
+    }
+
+    function addShape(color, morph) {
+        const shape = document.createElement("canvas");
+        shape.className = "apps-burst is-shape is-parked";
+        shape.setAttribute("aria-hidden", "true");
+        shape.width = shape.height = SHAPE_PIXELS;
+        shape.style.width = shape.style.height = `${SHAPE_RADIUS * 2}px`;
+        drawShape(shape, color, morph);
+        document.body.append(shape);
         return shape;
     }
 
@@ -119,24 +136,67 @@
     }
 
     function imageSticker({ source, shape }) {
-        const sticker = document.createElement("i");
-        const image = new Image();
+        const sticker = new Image();
         sticker.className = "is-large";
-        if (shape) image.style.clipPath = `var(--shape-${shape})`;
-        image.alt = "";
-        image.src = source;
-        image.decode().catch(() => {});
-        sticker.append(image);
+        if (shape) sticker.style.clipPath = `var(--shape-${shape})`;
+        sticker.alt = "";
+        sticker.src = source;
         return sticker;
+    }
+
+    function traceShape(context, points, width, height) {
+        context.beginPath();
+        points.forEach(([x, y]) => context.lineTo(((x + 1) * width) / 2, ((y + 1) * height) / 2));
+        context.closePath();
+    }
+
+    function glyphBitmap({ shape, width = 1, height = 1, fill, path }) {
+        const bitmap = document.createElement("canvas");
+        bitmap.height = STICKER_PIXELS;
+        bitmap.width = Math.round((STICKER_PIXELS * width) / height);
+        const context = bitmap.getContext("2d");
+        context.fillStyle = fill;
+        if (shape) {
+            traceShape(context, pointsOf(shape), bitmap.width, bitmap.height);
+            context.fill();
+            return bitmap;
+        }
+        const outlinePath = new Path2D(path);
+        context.scale(bitmap.width / width, bitmap.height / height);
+        context.strokeStyle = "#1e1e1e";
+        context.lineWidth = 6;
+        context.lineJoin = "round";
+        context.fill(outlinePath, "evenodd");
+        context.stroke(outlinePath);
+        return bitmap;
+    }
+
+    function imageBitmap({ source, shape }) {
+        const bitmap = document.createElement("canvas");
+        const image = new Image();
+        bitmap.className = "is-large";
+        bitmap.width = bitmap.height = LARGE_STICKER_PIXELS;
+        image.src = source;
+        image.decode().then(() => {
+            bitmap.width = Math.round((LARGE_STICKER_PIXELS * image.naturalWidth) / image.naturalHeight);
+            const context = bitmap.getContext("2d");
+            if (shape) {
+                traceShape(context, pointsOf(shape), bitmap.width, bitmap.height);
+                context.clip();
+            }
+            context.drawImage(image, 0, 0, bitmap.width, bitmap.height);
+        }, () => {});
+        return bitmap;
     }
 
     function buildStickers({ glyphs, images }) {
         const sheet = document.createElement("div");
         sheet.className = "burst-stickers";
         sheet.setAttribute("aria-hidden", "true");
-        const stickers = glyphs.map((glyph) => (glyph.shape ? shapeSticker(glyph) : glyphSticker(glyph)));
+        const drawGlyph = isTouch ? glyphBitmap : (glyph) => (glyph.shape ? shapeSticker(glyph) : glyphSticker(glyph));
+        const stickers = glyphs.map(drawGlyph);
         const spacing = Math.floor(glyphs.length / images.length) + 1;
-        images.forEach((image, index) => stickers.splice(index * spacing, 0, imageSticker(image)));
+        images.forEach((image, index) => stickers.splice(index * spacing, 0, isTouch ? imageBitmap(image) : imageSticker(image)));
         sheet.append(...stickers);
         return sheet;
     }
@@ -161,45 +221,226 @@
         return transition?.ready.then(() => transition, () => null) ?? null;
     }
 
+    const opensElsewhere = (event) => event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+
+    function originOf(link) {
+        const box = link.getBoundingClientRect();
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    }
+
+    function skipTransitionsTo(link) {
+        window.addEventListener("pageswap", (event) => {
+            const target = event.activation?.entry?.url;
+            if (!event.viewTransition || !target || !new URL(target).pathname.startsWith(link.pathname)) return;
+            event.viewTransition.ready.catch(() => {});
+            event.viewTransition.skipTransition();
+        });
+    }
+
+    function loadPreview(link) {
+        const frame = document.createElement("iframe");
+        frame.className = "apps-preview";
+        frame.src = `${link.getAttribute("href")}?preview`;
+        frame.tabIndex = -1;
+        frame.inert = true;
+        frame.setAttribute("aria-hidden", "true");
+        const ready = new Promise((resolve) => {
+            frame.addEventListener("load", async () => {
+                const { document: page } = frame.contentWindow;
+                await Promise.allSettled([page.fonts.ready, ...[...page.images].filter((image) => image.loading !== "lazy").map((image) => image.decode())]);
+                resolve(typeof frame.contentWindow.playEntrance === "function");
+            }, { once: true });
+        });
+        return { frame, ready };
+    }
+
+    function attachTouchBurst(link) {
+        const name = link.dataset.burst;
+        const kit = window.burstKits[name];
+        const colors = link.dataset.rims.split(" ");
+        const shapes = [
+            ...colors.map((color, index) => ({ color, morph: morphOf(kit.symbols[index]), speed: SLOWEST_RIM + (colors.length - 1 - index) * RIM_SPEED_STEP })),
+            { color: `--${name}-cover`, morph: morphOf(kit.pageSymbol), speed: PAGE_SPEED }
+        ];
+        const homeTitle = document.title;
+        let layers = null;
+        let stickers = null;
+        let preview = null;
+        let isLoaded = false;
+        let isStarting = false;
+        let isOpen = false;
+        let shouldOpen = false;
+        let isMoving = false;
+
+        function prepareLayers() {
+            if (layers) return;
+            layers = shapes.map(({ color, morph }) => addShape(color, morph));
+            stickers = buildStickers(kit);
+            stickers.classList.add("is-parked");
+            document.body.append(stickers);
+        }
+
+        function followLink(event) {
+            const target = event.target.closest("a[href]");
+            if (!target || target.target === "_blank" || opensElsewhere(event)) return;
+            const { ownerDocument: page } = target;
+            if (target.hash && target.pathname === page.location.pathname) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (target.pathname === "/" && target.origin === location.origin) history.back();
+            else location.assign(target.href);
+        }
+
+        function prepare() {
+            if (reducedMotion.matches) return Promise.resolve();
+            prepareLayers();
+            if (!preview) {
+                preview = loadPreview(link);
+                preview.frame.classList.add("is-kept");
+                preview.ready.then((loaded) => {
+                    isLoaded = loaded;
+                    if (loaded) preview.frame.contentDocument.addEventListener("click", followLink, true);
+                });
+                document.body.append(preview.frame);
+            }
+            return preview.ready;
+        }
+
+        function parkLayers() {
+            [...layers, ...stickers.children].forEach((layer) => layer.getAnimations().forEach((animation) => animation.cancel()));
+            [...layers, stickers].forEach((layer) => layer.classList.add("is-parked"));
+        }
+
+        function playLayers(duration, slowest, direct) {
+            parkLayers();
+            layers.forEach((layer, index) => drawShape(layer, shapes[index].color, shapes[index].morph));
+            const center = originOf(link);
+            const animations = [
+                ...layers.map((layer, index) => layer.animate(direct(scaling(center, duration, shapes[index].speed, shapes[index].morph)), { duration, fill: "both" })),
+                ...[...stickers.children].map((sticker, index, all) => sticker.animate(direct(flight(center, index, all.length, duration, slowest)), { duration, fill: "both" }))
+            ];
+            [...layers, stickers].forEach((layer) => layer.classList.remove("is-parked"));
+            return animations;
+        }
+
+        function setCurrentPage(showsPage) {
+            const { frame } = preview;
+            root.classList.toggle("has-open-page", showsPage);
+            document.querySelector("main").inert = showsPage;
+            frame.inert = !showsPage;
+            frame.tabIndex = showsPage ? 0 : -1;
+            frame.setAttribute("aria-hidden", String(!showsPage));
+            document.title = showsPage ? frame.contentDocument.title : homeTitle;
+            if (showsPage) frame.focus({ preventScroll: true });
+            else link.focus({ preventScroll: true });
+        }
+
+        async function openPage() {
+            const { frame } = preview;
+            const animations = playLayers(OPEN_TIME, undefined, (frames) => frames);
+            const fade = frame.animate({ opacity: [0.001, 1] }, PAGE_FADE);
+            await new Promise((resolve) => setTimeout(resolve, PAGE_FADE.delay / 2));
+            frame.contentWindow.playEntrance(originOf(link));
+            await fade.finished;
+            frame.classList.add("is-open");
+            fade.cancel();
+            setCurrentPage(true);
+            Promise.all(animations.map((animation) => animation.finished)).then(parkLayers, () => {});
+        }
+
+        async function shrinkLayers() {
+            const animations = playLayers(RETURN_TIME, 9.5, (frames) => frames.reverse());
+            animations.forEach((animation) => {
+                animation.effect.updateTiming({ easing: RETURN_EASING });
+                animation.currentTime = TOUCH_RETURN_HEAD_START;
+            });
+            await Promise.allSettled(animations.map((animation) => animation.finished));
+            parkLayers();
+        }
+
+        async function closePage() {
+            const { frame } = preview;
+            setCurrentPage(false);
+            const fade = frame.animate({ opacity: [1, 0.001] }, RETURN_FADE);
+            await shrinkLayers();
+            frame.classList.remove("is-open");
+            fade.cancel();
+            frame.contentWindow.resetEntrance();
+        }
+
+        async function move() {
+            if (isMoving) return;
+            isMoving = true;
+            while (isOpen !== shouldOpen) {
+                isOpen = shouldOpen;
+                await (isOpen ? openPage() : closePage());
+            }
+            isMoving = false;
+        }
+
+        async function open(event) {
+            if (opensElsewhere(event) || reducedMotion.matches) return;
+            event.preventDefault();
+            if (isStarting || shouldOpen) return;
+            isStarting = true;
+            const isReady = await Promise.race([prepare(), new Promise((resolve) => setTimeout(resolve, READY_TIMEOUT, false))]);
+            isStarting = false;
+            if (!isReady) {
+                location.assign(link.href);
+                return;
+            }
+            history.pushState(null, "", link.href);
+            shouldOpen = true;
+            move();
+        }
+
+        link.addEventListener("click", open);
+        skipTransitionsTo(link);
+
+        window.addEventListener("popstate", () => {
+            const isHere = location.pathname === link.pathname;
+            if (isHere && !isLoaded) {
+                location.reload();
+                return;
+            }
+            shouldOpen = isHere;
+            move();
+        });
+
+        window.addEventListener("pageshow", () => {
+            const isReturning = sessionStorage.getItem(`${name}Return`) === "1";
+            sessionStorage.removeItem(`${name}Return`);
+            if (!isReturning || isOpen) return;
+            if (!reducedMotion.matches) {
+                prepareLayers();
+                shrinkLayers();
+            }
+            delete root.dataset.returningFrom;
+        });
+
+        return prepare;
+    }
+
     function attachBurst(link) {
         const name = link.dataset.burst;
         const kit = window.burstKits[name];
         const pageMorph = morphOf(kit.pageSymbol);
         const colors = link.dataset.rims.split(" ");
         const rims = colors.map((color, index) => ({ color, morph: morphOf(kit.symbols[index]), speed: SLOWEST_RIM + (colors.length - 1 - index) * RIM_SPEED_STEP }));
-        const shapes = [...rims, { color: `var(--${name}-cover)`, morph: pageMorph, speed: PAGE_SPEED }];
         let preview = null;
         let burst = null;
         let stickers = null;
 
         function preparePreview() {
             if (preview || reducedMotion.matches) return;
-            const frame = document.createElement("iframe");
-            frame.className = isTouch ? "apps-preview is-faded" : "apps-preview";
-            frame.src = `${link.getAttribute("href")}?preview`;
-            frame.tabIndex = -1;
-            frame.inert = true;
-            frame.setAttribute("aria-hidden", "true");
-            const ready = new Promise((resolve) => {
-                frame.addEventListener("load", async () => {
-                    const { document: page } = frame.contentWindow;
-                    await Promise.allSettled([page.fonts.ready, ...[...page.images].filter((image) => image.loading !== "lazy").map((image) => image.decode())]);
-                    resolve(typeof frame.contentWindow.playEntrance === "function");
-                }, { once: true });
-            });
-            preview = { frame, ready };
+            preview = loadPreview(link);
             stickers ??= buildStickers(kit);
-            document.body.append(frame);
+            document.body.append(preview.frame);
         }
 
         function dropPreview() {
             preview?.frame.remove();
             preview = null;
-        }
-
-        function origin() {
-            const box = link.getBoundingClientRect();
-            return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
         }
 
         function throwStickers(center, duration) {
@@ -214,19 +455,8 @@
             const { frame, ready } = preview;
             const isReady = await Promise.race([ready, new Promise((resolve) => setTimeout(resolve, READY_TIMEOUT, false))]);
             if (!isReady) return;
-            const center = origin();
-            const duration = 820;
-            if (isTouch) {
-                burst.push(...shapes.map(({ color, morph }) => addShape(color, center, morph)));
-                burst.forEach((shape, index) => shape.animate(scaling(center, duration, shapes[index].speed, shapes[index].morph), { duration, fill: "both" }));
-                throwStickers(center, duration);
-                frame.classList.add("is-open");
-                const fade = frame.animate({ opacity: [0, 1] }, PAGE_FADE);
-                await new Promise((resolve) => setTimeout(resolve, PAGE_FADE.delay / 2));
-                await Promise.all([fade.finished, frame.contentWindow.playEntrance(center)]);
-                sessionStorage.setItem(`${name}Arrived`, "1");
-                return;
-            }
+            const center = originOf(link);
+            const duration = OPEN_TIME;
             rims.forEach(({ color, speed, morph }) => {
                 const layer = addLayer(color);
                 burst.push(layer);
@@ -252,13 +482,6 @@
             }
             const snapshot = await pageSnapshot();
             if (snapshot && kept) dropPreview();
-            if (isTouch) {
-                delete root.dataset.returningFrom;
-                await shrinkShapes(snapshot, kept);
-                if (kept) dropPreview();
-                preparePreview();
-                return;
-            }
             const surface = snapshot ? null : kept ?? addLayer(`var(--${name}-cover)`);
             delete root.dataset.returningFrom;
             surface?.getAnimations().forEach((animation) => animation.cancel());
@@ -268,29 +491,9 @@
             preparePreview();
         }
 
-        async function shrinkShapes(snapshot, page) {
-            const center = origin();
-            const duration = 720;
-            const timing = { duration, easing: RETURN_EASING, fill: "both" };
-            const trail = shapes.map(({ color, morph }) => addShape(color, center, morph));
-            const animations = trail.map((shape, index) => shape.animate(scaling(center, duration, shapes[index].speed, shapes[index].morph).reverse(), timing));
-            stickers ??= buildStickers(kit);
-            document.body.append(stickers);
-            [...stickers.children].forEach((sticker, index, all) => {
-                animations.push(sticker.animate(flight(center, index, all.length, duration, 9.5).reverse(), timing));
-            });
-            if (snapshot) {
-                root.animate({ opacity: [1, 0] }, { ...RETURN_FADE, pseudoElement: "::view-transition-old(root)" })
-                    .finished.then(() => snapshot.skipTransition(), () => {});
-            } else if (page) page.animate({ opacity: [1, 0] }, RETURN_FADE);
-            await Promise.allSettled(animations.map((animation) => animation.finished));
-            trail.forEach((shape) => shape.remove());
-            stickers.remove();
-        }
-
         async function pullBack(surface, snapshot) {
-            const center = origin();
-            const duration = 720;
+            const center = originOf(link);
+            const duration = RETURN_TIME;
             const shape = (speed, morph) => growth(center, duration, speed, morph).reverse();
             const timing = { duration, easing: RETURN_EASING, fill: "both" };
             const trail = rims.map(({ color }) => addLayer(color));
@@ -314,8 +517,7 @@
         }
 
         async function open(event) {
-            const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-            if (opensElsewhere || reducedMotion.matches) return;
+            if (opensElsewhere(event) || reducedMotion.matches) return;
             event.preventDefault();
             if (burst) return;
             burst = [];
@@ -330,12 +532,7 @@
         link.addEventListener("focus", preparePreview);
         link.addEventListener("click", open);
 
-        window.addEventListener("pageswap", (event) => {
-            const target = event.activation?.entry?.url;
-            if (!event.viewTransition || !target || !new URL(target).pathname.startsWith(link.pathname)) return;
-            event.viewTransition.ready.catch(() => {});
-            event.viewTransition.skipTransition();
-        });
+        skipTransitionsTo(link);
 
         window.addEventListener("pageshow", ({ persisted }) => {
             const returning = sessionStorage.getItem(`${name}Return`) === "1";
@@ -350,10 +547,16 @@
         return preparePreview;
     }
 
-    const preparations = [...document.querySelectorAll("[data-burst]")].map(attachBurst);
+    const preparations = [...document.querySelectorAll("[data-burst]")].map(isTouch ? attachTouchBurst : attachBurst);
 
     window.addEventListener("load", () => {
         const whenIdle = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 300));
-        preparations.forEach((prepare) => whenIdle(prepare));
+        if (!isTouch) {
+            preparations.forEach((prepare) => whenIdle(prepare));
+            return;
+        }
+        whenIdle(async () => {
+            for (const prepare of preparations) await prepare();
+        });
     });
 })();

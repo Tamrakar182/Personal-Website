@@ -11,7 +11,15 @@
 
     showTime();
     setInterval(showTime, 5000);
-    const startLights = () => window.mountGlyphLights(document.querySelector("[data-lights]"));
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    let hasLights = false;
+
+    function startLights() {
+        if (hasLights) return;
+        hasLights = true;
+        window.mountGlyphLights(document.querySelector("[data-lights]"));
+    }
+
     if (root.dataset.enter !== "waiting") {
         startLights();
         return;
@@ -25,8 +33,15 @@
             tile.style.setProperty("--from-turn", `${index % 2 ? -14 : 14}deg`);
         });
         root.dataset.enter = "burst";
-        if (!window.matchMedia("(pointer: coarse)").matches) startLights();
+        if (!isTouch) startLights();
         const entrances = document.getAnimations().filter((animation) => animation instanceof CSSAnimation);
-        return Promise.allSettled(entrances.map((animation) => animation.finished));
+        const entered = Promise.allSettled(entrances.map((animation) => animation.finished));
+        if (isTouch) entered.then(startLights);
+        return entered;
+    };
+
+    window.resetEntrance = () => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        root.dataset.enter = "waiting";
     };
 })();
