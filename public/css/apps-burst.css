@@ -32,6 +32,17 @@
     visibility: visible;
 }
 
+.apps-burst.is-shape {
+    inset: auto;
+    will-change: transform;
+}
+
+.apps-preview.is-faded {
+    visibility: visible;
+    opacity: 0;
+    will-change: opacity;
+}
+
 .burst-stickers {
     --size: clamp(64px, 9vw, 130px);
     position: fixed;
@@ -53,6 +64,13 @@
     stroke-width: 6px;
     stroke-linejoin: round;
     will-change: transform;
+}
+
+.burst-stickers img {
+    display: block;
+    width: auto;
+    max-width: none;
+    height: 100%;
 }
 
 .burst-stickers > .is-large {

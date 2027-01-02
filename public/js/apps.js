@@ -25,7 +25,7 @@
             tile.style.setProperty("--from-turn", `${index % 2 ? -14 : 14}deg`);
         });
         root.dataset.enter = "burst";
-        startLights();
+        if (!window.matchMedia("(pointer: coarse)").matches) startLights();
         const entrances = document.getAnimations().filter((animation) => animation instanceof CSSAnimation);
         return Promise.allSettled(entrances.map((animation) => animation.finished));
     };

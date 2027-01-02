@@ -1,6 +1,7 @@
 (() => {
     const root = document.documentElement;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
     const styles = getComputedStyle(root);
     const START_RADIUS = 12;
     const READY_TIMEOUT = 700;
@@ -8,7 +9,10 @@
     const RIM_SPEED_STEP = 2.5;
     const PAGE_SPEED = 8.5;
     const RETURN_EASING = "cubic-bezier(0.15, 0.3, 0.6, 0.9)";
-    const RETURN_HEAD_START = 130;
+    const RETURN_HEAD_START = isTouch ? 270 : 130;
+    const SHAPE_RADIUS = 200;
+    const PAGE_FADE = { delay: 170, duration: 170, easing: "linear", fill: "both" };
+    const RETURN_FADE = { duration: 130, easing: "linear", fill: "both" };
 
     const pointsOf = (shape) =>
         [...styles.getPropertyValue(`--shape-${shape}`).matchAll(/([\d.]+)% ([\d.]+)%/g)].map(([, x, y]) => [x / 50 - 1, y / 50 - 1]);
@@ -52,6 +56,38 @@
         });
     }
 
+    function innerRadius(points) {
+        return Math.min(...points.map(([x, y], index) => {
+            const [nextX, nextY] = points[(index + 1) % points.length];
+            const along = Math.min(1, Math.max(0, (x * (x - nextX) + y * (y - nextY)) / ((nextX - x) ** 2 + (nextY - y) ** 2)));
+            return Math.hypot(x + (nextX - x) * along, y + (nextY - y) * along);
+        }));
+    }
+
+    function scaling(center, duration, speed, { from }) {
+        const corner = Math.hypot(Math.max(center.x, innerWidth - center.x), Math.max(center.y, innerHeight - center.y));
+        const radius = (corner / innerRadius(from)) * 1.04;
+        const end = settle(duration / 1000, speed);
+        return Array.from({ length: 41 }, (_, index) => {
+            const progress = Math.min(1, settle(((index / 40) * duration) / 1000, speed) / end);
+            const scale = (START_RADIUS + (radius - START_RADIUS) * progress) / SHAPE_RADIUS;
+            return { transform: `rotate(${(progress * 1.9).toFixed(3)}rad) scale(${scale.toFixed(4)})` };
+        });
+    }
+
+    function addShape(color, { x, y }, { from }) {
+        const shape = addLayer(color);
+        shape.classList.add("is-shape");
+        Object.assign(shape.style, {
+            left: `${x - SHAPE_RADIUS}px`,
+            top: `${y - SHAPE_RADIUS}px`,
+            width: `${SHAPE_RADIUS * 2}px`,
+            height: `${SHAPE_RADIUS * 2}px`,
+            clipPath: `polygon(${from.map(([px, py]) => `${((px + 1) * 50).toFixed(2)}% ${((py + 1) * 50).toFixed(2)}%`).join(",")})`
+        });
+        return shape;
+    }
+
     function addLayer(color) {
         const layer = document.createElement("i");
         layer.className = "apps-burst";
@@ -83,11 +119,14 @@
     }
 
     function imageSticker({ source, shape }) {
-        const sticker = new Image();
+        const sticker = document.createElement("i");
+        const image = new Image();
         sticker.className = "is-large";
-        if (shape) sticker.style.clipPath = `var(--shape-${shape})`;
-        sticker.alt = "";
-        sticker.src = source;
+        if (shape) image.style.clipPath = `var(--shape-${shape})`;
+        image.alt = "";
+        image.src = source;
+        image.decode().catch(() => {});
+        sticker.append(image);
         return sticker;
     }
 
@@ -128,6 +167,7 @@
         const pageMorph = morphOf(kit.pageSymbol);
         const colors = link.dataset.rims.split(" ");
         const rims = colors.map((color, index) => ({ color, morph: morphOf(kit.symbols[index]), speed: SLOWEST_RIM + (colors.length - 1 - index) * RIM_SPEED_STEP }));
+        const shapes = [...rims, { color: `var(--${name}-cover)`, morph: pageMorph, speed: PAGE_SPEED }];
         let preview = null;
         let burst = null;
         let stickers = null;
@@ -135,7 +175,7 @@
         function preparePreview() {
             if (preview || reducedMotion.matches) return;
             const frame = document.createElement("iframe");
-            frame.className = "apps-preview";
+            frame.className = isTouch ? "apps-preview is-faded" : "apps-preview";
             frame.src = `${link.getAttribute("href")}?preview`;
             frame.tabIndex = -1;
             frame.inert = true;
@@ -176,6 +216,17 @@
             if (!isReady) return;
             const center = origin();
             const duration = 820;
+            if (isTouch) {
+                burst.push(...shapes.map(({ color, morph }) => addShape(color, center, morph)));
+                burst.forEach((shape, index) => shape.animate(scaling(center, duration, shapes[index].speed, shapes[index].morph), { duration, fill: "both" }));
+                throwStickers(center, duration);
+                frame.classList.add("is-open");
+                const fade = frame.animate({ opacity: [0, 1] }, PAGE_FADE);
+                await new Promise((resolve) => setTimeout(resolve, PAGE_FADE.delay / 2));
+                await Promise.all([fade.finished, frame.contentWindow.playEntrance(center)]);
+                sessionStorage.setItem(`${name}Arrived`, "1");
+                return;
+            }
             rims.forEach(({ color, speed, morph }) => {
                 const layer = addLayer(color);
                 burst.push(layer);
@@ -201,6 +252,13 @@
             }
             const snapshot = await pageSnapshot();
             if (snapshot && kept) dropPreview();
+            if (isTouch) {
+                delete root.dataset.returningFrom;
+                await shrinkShapes(snapshot, kept);
+                if (kept) dropPreview();
+                preparePreview();
+                return;
+            }
             const surface = snapshot ? null : kept ?? addLayer(`var(--${name}-cover)`);
             delete root.dataset.returningFrom;
             surface?.getAnimations().forEach((animation) => animation.cancel());
@@ -208,6 +266,26 @@
             surface?.remove();
             if (kept) preview = null;
             preparePreview();
+        }
+
+        async function shrinkShapes(snapshot, page) {
+            const center = origin();
+            const duration = 720;
+            const timing = { duration, easing: RETURN_EASING, fill: "both" };
+            const trail = shapes.map(({ color, morph }) => addShape(color, center, morph));
+            const animations = trail.map((shape, index) => shape.animate(scaling(center, duration, shapes[index].speed, shapes[index].morph).reverse(), timing));
+            stickers ??= buildStickers(kit);
+            document.body.append(stickers);
+            [...stickers.children].forEach((sticker, index, all) => {
+                animations.push(sticker.animate(flight(center, index, all.length, duration, 9.5).reverse(), timing));
+            });
+            if (snapshot) {
+                root.animate({ opacity: [1, 0] }, { ...RETURN_FADE, pseudoElement: "::view-transition-old(root)" })
+                    .finished.then(() => snapshot.skipTransition(), () => {});
+            } else if (page) page.animate({ opacity: [1, 0] }, RETURN_FADE);
+            await Promise.allSettled(animations.map((animation) => animation.finished));
+            trail.forEach((shape) => shape.remove());
+            stickers.remove();
         }
 
         async function pullBack(surface, snapshot) {

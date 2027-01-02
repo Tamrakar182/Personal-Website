@@ -168,6 +168,19 @@ time {
     to { clip-path: inset(0 0 round var(--hero-corner)); }
 }
 
+@media (pointer: coarse) {
+    .hero img {
+        animation-name: photo-rise;
+    }
+}
+
+@keyframes photo-rise {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
 .talks {
     margin-top: 64px;
 }
