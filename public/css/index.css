@@ -349,3 +349,47 @@ a:active,
 .theme-switch:active {
     opacity: 0.6;
 }
+
+[data-dancing]::view-transition-group(root) {
+    animation: none;
+}
+
+[data-dancing]::view-transition-old(root),
+[data-dancing]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+[data-dancing]::view-transition-new(root) {
+    --stage: min(100vw, 133.4vh);
+    --focus-x: 0.536;
+    --focus-y: 0.570;
+    --growth: calc(1200vmax - var(--stage));
+
+    mask: var(--dancer) 100% 100% / 0 auto no-repeat;
+    animation: dance-in var(--dance-time) both;
+}
+
+@keyframes dance-in {
+    0% {
+        mask-position: 100% 100%;
+        mask-size: 0 auto;
+        animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+
+    12% {
+        mask-position: 100% 100%;
+        mask-size: var(--stage) auto;
+    }
+
+    81% {
+        mask-position: 100% 100%;
+        mask-size: var(--stage) auto;
+        animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+    }
+
+    100% {
+        mask-position: calc(100% + var(--growth) * (1 - var(--focus-x))) calc(100% + var(--growth) * 0.8906 * (1 - var(--focus-y)));
+        mask-size: 1200vmax auto;
+    }
+}
