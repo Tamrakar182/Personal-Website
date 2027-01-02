@@ -29,6 +29,14 @@
 
     <link rel="stylesheet" href="/public/css/nier-shared.css" />
     <link rel="stylesheet" href="/public/css/index.css" />
+    <link rel="stylesheet" href="/public/css/expressive.css" />
+    <link rel="stylesheet" href="/public/css/apps-burst.css" />
+    <link rel="prefetch" href="/apps/" />
+    <script>
+        if (sessionStorage.getItem("appsReturn") === "1") {
+            document.documentElement.classList.add("is-returning-from-apps");
+        }
+    </script>
 </head>
 
 <body>
@@ -72,6 +80,10 @@
                 ·
                 <a href="/public/cv.pdf" target="_blank" rel="noopener noreferrer">
                     CV
+                </a>
+                ·
+                <a href="/apps/" id="appsLink">
+                    Apps
                 </a>
             </div>
         </div>
@@ -300,6 +312,7 @@
             await navigateToNier();
         });
     </script>
+    <script src="/public/js/apps-burst.js"></script>
 </body>
 
 </html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GlyphKit: your coding agents and builds, on the lights of a Nothing Phone</title>
+    <meta name="description" content="Put the phone face down on your desk. Its lights tell you when an agent is working, when it needs you, and whether your build passed." />
+    <link rel="canonical" href="https://manjultamrakar.com.np/apps/glyphkit/" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/public/apps/glyphkit/icon.webp" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png" />
+    <link rel="preload" href="/public/fonts/RobotoSerifLight.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/public/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/public/css/expressive.css" />
+    <link rel="stylesheet" href="/public/css/apps-shared.css" />
+    <link rel="stylesheet" href="/public/css/app-glyphkit.css" />
+    <link rel="expect" href="#hero-end" blocking="render" />
+    <script src="/public/js/apps-nav.js" data-page="glyphkit"></script>
+</head>
+
+<body>
+    <header class="hero">
+        <a class="back" href="/apps/" aria-label="Back to all apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" /></svg></a>
+        <div class="intro">
+            <h1>GlyphKit</h1>
+            <p>Put your Nothing Phone face down on the desk. Its lights tell you when an agent is working, when it needs you, and whether your build passed.</p>
+            <fieldset>
+                <legend class="visually-hidden">Play a light pattern</legend>
+                <label>
+                    <input type="radio" name="event" value="working" checked />
+                    <span><b>An agent is working</b>A comet runs along the arc, faster with more subagents</span>
+                </label>
+                <label>
+                    <input type="radio" name="event" value="needs" />
+                    <span><b>An agent needs you</b>A heartbeat</span>
+                </label>
+                <label>
+                    <input type="radio" name="event" value="finished" />
+                    <span><b>An agent finishes</b>The arc fills, then everything glows once</span>
+                </label>
+                <label>
+                    <input type="radio" name="event" value="passed" />
+                    <span><b>A build succeeds</b>A sweep and a soft landing</span>
+                </label>
+                <label>
+                    <input type="radio" name="event" value="failed" />
+                    <span><b>A build or test fails</b>Two firm pulses</span>
+                </label>
+            </fieldset>
+        </div>
+        <svg class="phone" viewBox="-4 -4 518 1093" role="img" aria-label="The back of a Nothing Phone (2a), playing the chosen light pattern">
+            <rect width="510" height="1085" rx="90" fill="#2b2b2e" />
+            <g transform="scale(1.1039)"><path d="M36 414H170V420Q170 426 176 426H296A137.5 137.5 0 0 1 296 701H182L157 726V760Q157 785 182 785H338Q373 785 373 820V839H308Q302 830 296 839V850H157V958H80Q24 958 24 902V634H56L102 589Q126 566 160 566L174 561C98 561 36 495 36 414Z" fill="#1b1b1d" /><path d="M103 426C103 463 135 493 174 493H300A70 70 0 0 1 300 633H160L94 697Q90 701 90 708V893M158 563.5H300M24 702H33M24 772H33" fill="none" stroke="#2b2b2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></g>
+            <circle cx="257" cy="236" r="187" fill="#1b1b1d" />
+            <rect x="123" y="161" width="267" height="151" rx="75.5" fill="#2b2b2e" />
+            <circle cx="198" cy="236.5" r="40" fill="#1b1b1d" />
+            <circle cx="315" cy="236.5" r="40" fill="#1b1b1d" />
+            <circle cx="378" cy="151" r="12" fill="#d71921" />
+            <g id="lights" data-pattern="working"></g>
+        </svg>
+        <span id="hero-end"></span>
+    </header>
+
+    <main>
+        <section class="tools">
+            <h2>Works with</h2>
+            <p>Claude Code, Codex, OpenCode, Antigravity, Gradle, Android Studio, and anything that can run a command.</p>
+        </section>
+
+        <section class="setup">
+            <h2>Set it up</h2>
+            <ol>
+                <li>
+                    <h3>On the phone</h3>
+                    <p>Nothing Phone (2a) with Android 14 or later. Other phones only show a picture of the lights.</p>
+                    <a class="button" href="https://github.com/Tamrakar182/GlyphKit/releases/latest">Download the APK</a>
+                </li>
+                <li>
+                    <h3>On the computer</h3>
+                    <p>For macOS. There are also <a href="https://github.com/Tamrakar182/GlyphKit#windows">Windows</a> and untested <a href="https://github.com/Tamrakar182/GlyphKit#linux">Linux</a> versions.</p>
+                    <button class="command" type="button" data-copy="brew install tamrakar182/tap/glyphkit"><code>brew install tamrakar182/tap/glyphkit</code><span data-copy-label>Copy</span></button>
+                </li>
+                <li>
+                    <h3>Connect them</h3>
+                    <p>Plug the phone in once. Setup pairs it, connects the tools it finds and plays a first pattern.</p>
+                    <button class="command" type="button" data-copy="glyphkit setup"><code>glyphkit setup</code><span data-copy-label>Copy</span></button>
+                </li>
+            </ol>
+        </section>
+
+        <section class="numbers">
+            <h2>Make the lights yours</h2>
+            <dl>
+                <div><dt>built-in patterns to browse and change</dt><dd>14</dd></div>
+                <div><dt>lights to play with: 24 along the arc, and two more</dt><dd>26</dd></div>
+                <div class="ask"><dt>Or ask a connected agent</dt><dd>“three calm comets for my phone”</dd></div>
+            </dl>
+        </section>
+
+        <section class="screens">
+            <h2>In the app</h2>
+            <div>
+                <img src="/public/apps/glyphkit/home.webp" width="540" height="1155" loading="lazy" alt="Home, with a live picture of the lights" />
+                <img src="/public/apps/glyphkit/patterns.webp" width="540" height="1155" loading="lazy" alt="The gallery of patterns" />
+                <img src="/public/apps/glyphkit/studio.webp" width="540" height="1155" loading="lazy" alt="The studio, where a pattern is changed" />
+                <img src="/public/apps/glyphkit/analytics.webp" width="540" height="1155" loading="lazy" alt="Analytics: events, success rate and agents at work" />
+            </div>
+            <img class="window" src="/public/apps/glyphkit/window.webp" width="1180" height="760" loading="lazy" alt="The desktop window with build times, agent turns and when you develop" />
+            <p>The pictures show example data.</p>
+        </section>
+
+        <section class="safe">
+            <h2>Safe and private</h2>
+            <ul>
+                <li>Limits on flashing, brightness and playing time are enforced on the phone. Nothing the computer sends can change them.</li>
+                <li>Prompts, commands and code are never stored. Everything stays on your computer and your phone.</li>
+                <li>The phone accepts only the computer it was paired with, over an encrypted connection.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>MIT licence. GlyphKit isn’t made or endorsed by Nothing.</p>
+        <a class="button outlined" href="https://github.com/Tamrakar182/GlyphKit">Source on GitHub</a>
+    </footer>
+    <script src="/public/js/glyph-lights.js"></script>
+    <script src="/public/js/app-glyphkit.js"></script>
+</body>
+
+</html>

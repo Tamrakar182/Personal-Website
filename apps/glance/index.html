@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Glance: a typography-first Android launcher</title>
+    <meta name="description" content="A typography-first Android launcher in pure Kotlin, drawn entirely on Canvas. No ads, no tracking, about 500&nbsp;KB." />
+    <link rel="canonical" href="https://manjultamrakar.com.np/apps/glance/" />
+    <meta name="theme-color" content="#090909" />
+    <link rel="icon" href="/public/apps/glance/icon.webp" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png" />
+    <link rel="preload" href="/public/fonts/HankenGrotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/public/css/expressive.css" />
+    <link rel="stylesheet" href="/public/css/apps-shared.css" />
+    <link rel="stylesheet" href="/public/css/app-glance.css" />
+    <link rel="expect" href="#hero-end" blocking="render" />
+    <script src="/public/js/apps-nav.js" data-page="glance"></script>
+</head>
+
+<body>
+    <header class="home">
+        <a class="back" href="/apps/">All apps</a>
+        <div>
+            <p class="clock" aria-hidden="true" data-clock>1:45</p>
+            <p class="date" aria-hidden="true" data-date>Friday, December 25</p>
+            <h1>Glance</h1>
+            <p class="lead">An Android launcher made of type. No icons on Home, no ads, no tracking.</p>
+        </div>
+        <nav aria-label="Glance">
+            <a class="accent" href="https://github.com/Tamrakar182/Glance/releases/latest">Download</a>
+            <a href="#wheel">Action Wheel</a>
+            <a href="#screens">Screens</a>
+            <a href="#gestures">Gestures</a>
+            <a href="#privacy">Privacy</a>
+            <a href="https://github.com/Tamrakar182/Glance">Source</a>
+        </nav>
+        <span id="hero-end"></span>
+    </header>
+
+    <main>
+        <section class="wheel" id="wheel">
+            <div>
+                <h2>Hold, drag, release</h2>
+                <p>The Action Wheel opens around your finger and reaches actions, apps and sets of apps. This one works: hold the centre, drag to a link and let go.</p>
+            </div>
+            <div class="dial" id="dial">
+                <svg viewBox="-200 -200 400 400" aria-hidden="true"><circle r="96" /><line x1="0" y1="0" x2="0" y2="0" /><circle class="grip" r="7" /></svg>
+                <a href="https://github.com/Tamrakar182/Glance/releases/latest" draggable="false" style="--x: 0.000; --y: -1.000">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" /></svg>
+                    Download
+                </a>
+                <a href="https://github.com/Tamrakar182/Glance" draggable="false" style="--x: 0.866; --y: -0.500">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5" /></svg>
+                    Source
+                </a>
+                <a href="https://github.com/Tamrakar182/Glance/blob/main/PRIVACY.md" draggable="false" style="--x: 0.866; --y: 0.500">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
+                    Privacy
+                </a>
+                <a href="https://github.com/Tamrakar182/Glance/blob/main/CHANGELOG.md" draggable="false" style="--x: 0.000; --y: 1.000">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17" /></svg>
+                    Changelog
+                </a>
+                <a href="https://github.com/Tamrakar182/Glance/blob/main/docs/DESIGN_SYSTEM.md" draggable="false" style="--x: -0.866; --y: 0.500">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 19 1-4L16 5l3 3L9 18z" /></svg>
+                    Design
+                </a>
+                <a href="/apps/" draggable="false" style="--x: -0.866; --y: -0.500">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z" /></svg>
+                    All apps
+                </a>
+            </div>
+        </section>
+
+        <section class="screens" id="screens">
+            <h2 class="visually-hidden">Screens</h2>
+            <figure><img src="/public/apps/glance/home.webp" width="720" height="1600" loading="lazy" alt="Home: a large clock, the date, the next event and six app names as plain text" /><figcaption><b>Home</b> Up to ten favourite apps, as words.</figcaption></figure>
+            <figure><img src="/public/apps/glance/dashboard.webp" width="720" height="1600" loading="lazy" alt="Dashboard: events for today and tomorrow, a note and the weather" /><figcaption><b>Dashboard</b> Events, notes, screen time, battery.</figcaption></figure>
+            <figure><img src="/public/apps/glance/drawer.webp" width="720" height="1600" loading="lazy" alt="App drawer: an alphabetical list with a search field" /><figcaption><b>App drawer</b> Alphabetical, with fuzzy search.</figcaption></figure>
+            <figure><img src="/public/apps/glance/pocket.webp" width="720" height="1600" loading="lazy" alt="Pocket: an amount, categories, accounts and a number pad" /><figcaption><b>Pocket</b> Enter an expense, hand it to Cashew.</figcaption></figure>
+            <figure><img src="/public/apps/glance/light.webp" width="720" height="1600" loading="lazy" alt="Home in the light theme" /><figcaption><b>Light</b> The same page on paper.</figcaption></figure>
+        </section>
+
+        <section class="gestures" id="gestures">
+            <h2>Gestures</h2>
+            <dl>
+                <div><dt>Swipe up</dt><dd>App drawer</dd></div>
+                <div><dt>Swipe down</dt><dd>Search</dd></div>
+                <div><dt>Swipe right</dt><dd>Dashboard</dd></div>
+                <div><dt>Swipe left</dt><dd>Pocket</dd></div>
+                <div><dt>Hold</dt><dd>Action Wheel</dd></div>
+                <div><dt>Pinch in</dt><dd>Customize</dd></div>
+            </dl>
+            <p>Everything can also be reached with TalkBack or a keyboard.</p>
+        </section>
+
+        <section class="privacy" id="privacy">
+            <h2>About 500&nbsp;KB, and quiet</h2>
+            <p>Written in Kotlin and drawn entirely on Canvas, with nothing at runtime beyond the Kotlin standard library. No analytics. The Internet is used only for weather and GitHub, and your own network only for the batteries of devices you pair. All are off until you turn them on.</p>
+        </section>
+    </main>
+
+    <footer>
+        <a class="accent" href="https://github.com/Tamrakar182/Glance/releases/latest">Download for Android 10 or later</a>
+        <p>Early, and in everyday use on a Nothing Phone (2a). MIT licence. Not affiliated with Cashew, GitHub or Google.</p>
+    </footer>
+    <script src="/public/js/app-glance.js"></script>
+</body>
+
+</html>

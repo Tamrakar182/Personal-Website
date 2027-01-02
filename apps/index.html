@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apps by Manjul Tamrakar</title>
+    <meta name="description" content="Collector, Relay, GlyphKit, Glance and Peephole: open-source apps by Manjul Tamrakar." />
+    <link rel="canonical" href="https://manjultamrakar.com.np/apps/" />
+    <meta name="theme-color" content="#d8caff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10062d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png" />
+    <link rel="preload" href="/public/fonts/GoogleSansFlex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/public/css/expressive.css" />
+    <link rel="stylesheet" href="/public/css/apps-colors.css" />
+    <link rel="stylesheet" href="/public/css/apps-shared.css" />
+    <link rel="stylesheet" href="/public/css/apps.css" />
+    <link rel="expect" href="#end" blocking="render" />
+    <script src="/public/js/apps-nav.js" data-page="apps"></script>
+</head>
+
+<body>
+    <main>
+        <header class="top">
+            <a class="back" href="/" aria-label="Back to the home page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" /></svg>
+            </a>
+            <h1>Apps</h1>
+            <span class="count" aria-hidden="true">5</span>
+        </header>
+
+        <div class="apps">
+            <div class="row">
+                <a class="tile collector" data-app="collector" href="/apps/collector/" style="--order: 0">
+                    <div class="scene" aria-hidden="true">
+                        <div class="mount"></div>
+                        <img decoding="sync" class="horse" src="/public/apps/collector/horse.webp" width="604" height="614" alt="" />
+                        <img decoding="sync" class="cat" src="/public/apps/collector/cat.webp" width="584" height="304" alt="" />
+                        <img decoding="sync" class="teapot" src="/public/apps/collector/teapot.webp" width="442" height="398" alt="" />
+                    </div>
+                    <h2>Collector</h2>
+                    <p>An infinite canvas for photos and found things.</p>
+                </a>
+                <a class="tile relay" data-app="relay" href="/apps/relay/" style="--order: 1">
+                    <div class="scene" aria-hidden="true">
+                        <div class="wave"></div>
+                        <svg class="bird" viewBox="24 28 60 50" fill="#fff8f4">
+                            <path opacity=".5" d="M31.8 66.77 46.23 55.67 54 64.55Z" />
+                            <path class="wing" opacity=".75" d="M41.79 34.58 61.77 51.23 46.23 55.67Z" />
+                            <path d="M46.23 55.67 67.32 49.56 58.44 73.43Z" />
+                            <path opacity=".75" d="M61.77 51.23 66.21 40.13 71.21 48.45Z" />
+                            <path d="M66.21 40.13 76.2 46.79 71.21 48.45Z" />
+                        </svg>
+                    </div>
+                    <h2>Relay</h2>
+                    <p>Send files, text and your clipboard straight between your own devices.</p>
+                </a>
+            </div>
+            <div class="row">
+                <a class="tile glyphkit" data-app="glyphkit" href="/apps/glyphkit/" style="--order: 2">
+                    <div class="scene" aria-hidden="true">
+                        <svg class="lights" viewBox="20 10 470 460" data-lights data-pattern="working">
+                            <circle cx="257" cy="236" r="187" fill="#1b1b1d" />
+                            <rect x="123" y="161" width="267" height="151" rx="75.5" fill="#2b2b2e" />
+                            <circle cx="198" cy="236.5" r="40" fill="#1b1b1d" />
+                            <circle cx="315" cy="236.5" r="40" fill="#1b1b1d" />
+                            <circle cx="378" cy="151" r="12" fill="#d71921" />
+                        </svg>
+                    </div>
+                    <h2>GlyphKit</h2>
+                    <p>Your coding agents and builds, on the lights of a Nothing Phone.</p>
+                </a>
+                <a class="tile glance" data-app="glance" href="/apps/glance/" style="--order: 3">
+                    <div class="scene" aria-hidden="true">
+                        <time data-clock>1:45</time>
+                        <span class="date" data-date>Friday, December 25</span>
+                    </div>
+                    <h2>Glance</h2>
+                    <p>An Android launcher made of type. About 500&nbsp;KB.</p>
+                </a>
+                <a class="tile peephole" data-app="peephole" href="/apps/peephole/" style="--order: 4">
+                    <div class="scene" aria-hidden="true">
+                        <svg class="hole" viewBox="10.5 4.4 19 31">
+                            <defs>
+                                <clipPath id="keyhole">
+                                    <path d="M16 22.06A9 9 0 1 1 24 22.06L26.6 32.6Q27.1 35 24.6 35L15.4 35Q12.9 35 13.4 32.6Z" />
+                                </clipPath>
+                            </defs>
+                            <g clip-path="url(#keyhole)">
+                                <rect x="10" y="4" width="20" height="33" fill="#acc18a" />
+                                <g transform="translate(14 7.4) scale(.16)">
+                                    <g class="traffic">
+                                        <text y="10">GET    200 /posts/1</text>
+                                        <text y="26">POST   201 /posts</text>
+                                        <text y="42">query  200 Countries</text>
+                                        <text y="58">WS     101 echo</text>
+                                        <text y="74">GET    404 /status</text>
+                                        <text y="90">GET    200 /json</text>
+                                        <text y="106">SELECT * FROM users</text>
+                                        <text y="122">query  200 Continents</text>
+                                        <text y="138">GET    200 /posts/5</text>
+                                        <text y="154">POST   201 /posts</text>
+                                        <text y="170">WS     101 echo</text>
+                                        <text y="186">GET    200 /json</text>
+                                        <text y="202">GET    200 /users</text>
+                                    </g>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+                    <h2>Peephole</h2>
+                    <p>See the network traffic and databases of your mobile app while it runs.</p>
+                </a>
+            </div>
+        </div>
+    </main>
+    <script src="/public/js/glyph-lights.js"></script>
+    <script src="/public/js/apps.js"></script>
+    <span id="end"></span>
+</body>
+
+</html>

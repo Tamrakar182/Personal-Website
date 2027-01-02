@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collector: an infinite canvas for photos and found things</title>
+    <meta name="description" content="Drop pictures in, cut stickers out of them, and arrange them however you like. For Android, iOS and the web." />
+    <link rel="canonical" href="https://manjultamrakar.com.np/apps/collector/" />
+    <meta name="theme-color" content="#fff4f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#240305" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/public/apps/collector/icon.webp" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png" />
+    <link rel="preload" href="/public/fonts/GoogleSansFlex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/public/css/expressive.css" />
+    <link rel="stylesheet" href="/public/css/apps-shared.css" />
+    <link rel="stylesheet" href="/public/css/collector-themes.css" />
+    <link rel="stylesheet" href="/public/css/app-collector.css" />
+    <link rel="expect" href="#hero-end" blocking="render" />
+    <script src="/public/js/apps-nav.js" data-page="collector"></script>
+</head>
+
+<body>
+    <header class="canvas" id="canvas">
+        <a class="back" href="/apps/" aria-label="Back to all apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" /></svg></a>
+        <div class="title">
+            <h1>Collector</h1>
+            <p>Drop pictures in, cut stickers out of them, and arrange them however you like. Everything stays on your device.</p>
+            <div class="actions">
+                <a class="button filled" href="https://collector.manjultamrakar.com.np/app/">Open the web app</a>
+                <a class="button tonal" href="https://github.com/Tamrakar182/Collector/releases/latest">Download for Android</a>
+            </div>
+        </div>
+        <ul class="stickers" aria-label="Stickers you can move">
+            <li class="sticker watch" tabindex="0" role="button" aria-label="An ornate gold pocket watch. Drag it, or move it with the arrow keys.">
+                <img src="/public/apps/collector/watch.webp" width="444" height="580" alt="" draggable="false" />
+            </li>
+            <li class="sticker cat" tabindex="0" role="button" aria-label="A sleeping porcelain cat. Drag it, or move it with the arrow keys.">
+                <img src="/public/apps/collector/cat.webp" width="584" height="304" alt="" draggable="false" />
+            </li>
+            <li class="sticker vase" tabindex="0" role="button" aria-label="A vase painted with birds. Drag it, or move it with the arrow keys.">
+                <img src="/public/apps/collector/vase.webp" width="372" height="656" alt="" draggable="false" />
+            </li>
+            <li class="sticker horse" tabindex="0" role="button" aria-label="A glazed ceramic horse. Drag it, or move it with the arrow keys.">
+                <img src="/public/apps/collector/horse.webp" width="604" height="614" alt="" draggable="false" />
+            </li>
+            <li class="sticker teapot" tabindex="0" role="button" aria-label="An enamelled teapot. Drag it, or move it with the arrow keys.">
+                <img src="/public/apps/collector/teapot.webp" width="442" height="398" alt="" draggable="false" />
+            </li>
+            <li class="sticker clock" tabindex="0" role="button" aria-label="A pink stone desk clock. Drag it, or move it with the arrow keys.">
+                <img src="/public/apps/collector/clock.webp" width="466" height="492" alt="" draggable="false" />
+            </li>
+        </ul>
+        <fieldset class="toolbar">
+            <legend class="visually-hidden">Theme</legend>
+                <label style="--seed: #ff5c35">
+                    <input type="radio" name="theme" value="tangerine" checked />
+                    <span class="visually-hidden">Tangerine</span>
+                </label>
+                <label style="--seed: #c6e900">
+                    <input type="radio" name="theme" value="lime" />
+                    <span class="visually-hidden">Electric Lime</span>
+                </label>
+                <label style="--seed: #635bff">
+                    <input type="radio" name="theme" value="blueberry" />
+                    <span class="visually-hidden">Blueberry</span>
+                </label>
+                <label style="--seed: #ff5c9d">
+                    <input type="radio" name="theme" value="bubblegum" />
+                    <span class="visually-hidden">Bubblegum</span>
+                </label>
+                <label style="--seed: #7dad68">
+                    <input type="radio" name="theme" value="matcha" />
+                    <span class="visually-hidden">Matcha</span>
+                </label>
+                <label style="--seed: #ffca42">
+                    <input type="radio" name="theme" value="butter" />
+                    <span class="visually-hidden">Butter</span>
+                </label>
+                <label style="--seed: #777777">
+                    <input type="radio" name="theme" value="mono" />
+                    <span class="visually-hidden">Monochrome</span>
+                </label>
+        </fieldset>
+        <span id="hero-end"></span>
+    </header>
+
+    <main>
+        <section class="looks">
+            <h2>Every photo can become a sticker</h2>
+            <div class="phones">
+                <figure>
+                    <img src="/public/apps/collector/style.webp" width="640" height="1422" loading="lazy" alt="Choosing an outline for the cat sticker, with its colour, width and shadow" />
+                    <figcaption>Collector finds the subject on your device. Tap, paint or erase to adjust it, then pick one of ten looks.</figcaption>
+                </figure>
+                <figure>
+                    <img src="/public/apps/collector/library.webp" width="640" height="1422" loading="lazy" alt="The library with four colourful collections" />
+                    <figcaption>Each collection keeps its own colour and cover shape.</figcaption>
+                </figure>
+                <figure>
+                    <img src="/public/apps/collector/dark.webp" width="640" height="1422" loading="lazy" alt="Settings in the dark Blueberry theme" />
+                    <figcaption>Seven themes, in light, dark and AMOLED.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="sharing">
+            <div class="together">
+                <h2>Arrange it together</h2>
+                <p>Invite people to a canvas and edit it at the same time, end-to-end encrypted. Changes made offline are merged when you’re back.</p>
+            </div>
+            <dl>
+                <div>
+                    <dt>Share a link</dt>
+                    <dd>Encrypted, opens in the app or any browser, and can be turned off.</dd>
+                </div>
+                <div>
+                    <dt>Send a copy</dt>
+                    <dd>A whole collection in one file that opens as an editable copy.</dd>
+                </div>
+                <div>
+                    <dt>Undo, even tomorrow</dt>
+                    <dd>Undo and redo survive closing the app.</dd>
+                </div>
+                <div>
+                    <dt>No account</dt>
+                    <dd>Nothing leaves the device unless you share it.</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="get">
+            <h2>Get Collector</h2>
+            <ul>
+                <li>
+                    <h3>Android</h3>
+                    <p>Android 10 or later, on an arm64 device.</p>
+                    <a class="button filled" href="https://github.com/Tamrakar182/Collector/releases/latest">Download the APK</a>
+                    <a class="button tonal" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Tamrakar182/Collector/">Add to Obtainium</a>
+                </li>
+                <li>
+                    <h3>Web</h3>
+                    <p>Recent Chrome, Edge, Firefox or Safari. No automatic cutouts or camera here.</p>
+                    <a class="button filled" href="https://collector.manjultamrakar.com.np/app/">Open the web app</a>
+                </li>
+                <li>
+                    <h3>iPhone and iPad</h3>
+                    <p>iOS 17 or later. You sign and install it with your own Apple Account.</p>
+                    <a class="button filled" href="https://github.com/Tamrakar182/Collector/blob/main/docs/INSTALL_IOS.md">Read the install guide</a>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>Built with Kotlin Multiplatform and Compose Multiplatform. MIT licence.<br />The objects are from the <a href="https://www.clevelandart.org/open-access">Cleveland Museum of Art</a>, shared under CC0.</p>
+        <a class="button tonal" href="https://github.com/Tamrakar182/Collector">Source on GitHub</a>
+    </footer>
+    <script src="/public/js/app-collector.js"></script>
+</body>
+
+</html>

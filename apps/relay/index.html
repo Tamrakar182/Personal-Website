@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Relay: send files straight between your own devices</title>
+    <meta name="description" content="Send files, text and your clipboard directly between your own devices, with no account and no server that carries your data." />
+    <link rel="canonical" href="https://manjultamrakar.com.np/apps/relay/" />
+    <meta name="theme-color" content="#d9480f" />
+    <link rel="icon" href="/public/apps/relay/icon.webp" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png" />
+    <link rel="preload" href="/public/fonts/GoogleSansFlex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/public/css/expressive.css" />
+    <link rel="stylesheet" href="/public/css/apps-shared.css" />
+    <link rel="stylesheet" href="/public/css/app-relay.css" />
+    <link rel="expect" href="#hero-end" blocking="render" />
+    <script src="/public/js/apps-nav.js" data-page="relay"></script>
+</head>
+
+<body>
+    <header class="hero">
+        <a class="back" href="/apps/" aria-label="Back to all apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" /></svg></a>
+        <h1>Relay</h1>
+        <p>Send files, text and your clipboard straight between your own devices. No account, and no server that ever carries your data.</p>
+        <div class="flight" id="flight">
+            <div class="device mac">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1.5" /><path d="M2.5 18.5h19" /></svg></span>
+                Mac
+            </div>
+            <div class="path">
+                <svg class="progress" aria-hidden="true"><path class="rest" /><path class="done" /></svg>
+                <svg class="bird" viewBox="30 33 48 42" fill="#fff8f4" aria-hidden="true"><path opacity=".5" d="M31.8 66.77 46.23 55.67 54 64.55Z" /><path opacity=".75" d="M41.79 34.58 61.77 51.23 46.23 55.67Z" /><path d="M46.23 55.67 67.32 49.56 58.44 73.43Z" /><path opacity=".75" d="M61.77 51.23 66.21 40.13 71.21 48.45Z" /><path d="M66.21 40.13 76.2 46.79 71.21 48.45Z" /></svg>
+            </div>
+            <div class="device phone">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2" /><path d="M11 18.5h2" /></svg></span>
+                Phone
+            </div>
+        </div>
+        <div class="controls">
+            <button class="button light" type="button" id="send">Send a file</button>
+            <output id="status">Try it. You can pause halfway.</output>
+        </div>
+        <span id="hero-end"></span>
+    </header>
+
+    <main>
+        <section class="direct">
+            <h2>Direct, or not at all.</h2>
+            <p>Data only travels on a direct path between two devices. If there isn’t one, connecting fails. Relay never falls back to somebody’s server. To reach other networks it can use Tailscale’s relays to set up the connection, but never to carry data.</p>
+        </section>
+
+        <section class="screens">
+            <figure class="wide">
+                    <picture>
+                        <source media="(prefers-color-scheme: dark)" srcset="/public/apps/relay/mac-dark.webp" />
+                        <img src="/public/apps/relay/mac-light.webp" width="1960" height="1120" loading="lazy" alt="The Mac app sending a file to a phone" />
+                    </picture>
+                <figcaption>Drop a file on a device and it’s on its way.</figcaption>
+            </figure>
+            <div class="trio">
+                <figure>
+                    <picture>
+                        <source media="(prefers-color-scheme: dark)" srcset="/public/apps/relay/send-dark.webp" />
+                        <img src="/public/apps/relay/send-light.webp" width="720" height="1600" loading="lazy" alt="The Android app connected to a Mac" />
+                    </picture>
+                    <figcaption>Nearby devices appear without pairing. The receiver is asked first.</figcaption>
+                </figure>
+                <figure>
+                    <picture>
+                        <source media="(prefers-color-scheme: dark)" srcset="/public/apps/relay/receive-dark.webp" />
+                        <img src="/public/apps/relay/receive-light.webp" width="720" height="1600" loading="lazy" alt="The Android app receiving a video" />
+                    </picture>
+                    <figcaption>Transfers pause, resume, and survive a lost connection or a restart.</figcaption>
+                </figure>
+                <figure>
+                    <picture>
+                        <source media="(prefers-color-scheme: dark)" srcset="/public/apps/relay/clipboard-dark.webp" />
+                        <img src="/public/apps/relay/clipboard-light.webp" width="720" height="1600" loading="lazy" alt="Text and a link in the clipboard history" />
+                    </picture>
+                    <figcaption>Share your clipboard with favorites. Secrets from password managers are left out.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="friends">
+            <h2>It speaks their language too</h2>
+            <div>
+                <p><strong>LocalSend</strong> Each sees the other and can send to it.</p>
+                <p><strong>Quick Share</strong> Send to an Android phone over Wi-Fi with no extra app on it.</p>
+                <p><strong>Tailscale and Headscale</strong> Find your devices on other networks, if you turn it on.</p>
+                <p><strong>AI assistants</strong> An MCP server lets them send things to your devices, asking you each time.</p>
+            </div>
+        </section>
+
+        <section class="sdk">
+            <div>
+                <h2>Build it into your own app</h2>
+                <p>Relay is a Kotlin Multiplatform SDK first. Pairing, messages, calls, streams, clipboard and files come as separate modules on Maven Central.</p>
+                <a class="button filled" href="https://github.com/Tamrakar182/Relay#the-sdk">Read the SDK guide</a>
+            </div>
+            <pre tabindex="0"><code>val relay = Relay.create {
+    namespace = "com.example.app"
+    store = FileStore(File(home, ".example"))
+    defaultPermissions = setOf(Transfers.SEND)
+    direct { lan(); tailcat() }
+}
+relay.start()
+
+val mac = relay.pairing.accept(code).device
+relay.transfers.send(mac, File("video.mp4").asSources())</code></pre>
+        </section>
+
+        <section class="get">
+            <h2>Get Relay</h2>
+            <ul>
+                <li>
+                    <h3>Android</h3>
+                    <p>64-bit phones with Android 8 or later.</p>
+                    <div><a class="button filled" href="https://github.com/Tamrakar182/Relay/releases/latest">Download the APK</a> <a class="button tonal" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Tamrakar182/Relay/">Add to Obtainium</a></div>
+                </li>
+                <li>
+                    <h3>macOS</h3>
+                    <p>Apple silicon, macOS 13 or later.</p>
+                    <div><button class="command" type="button" data-copy="brew install --cask tamrakar182/tap/relay-app"><code>brew install --cask tamrakar182/tap/relay-app</code><span data-copy-label>Copy</span></button></div>
+                </li>
+                <li>
+                    <h3>Command line</h3>
+                    <p>Macs with Apple silicon.</p>
+                    <div><button class="command" type="button" data-copy="brew install tamrakar182/tap/relay-cli"><code>brew install tamrakar182/tap/relay-cli</code><span data-copy-label>Copy</span></button></div>
+                </li>
+                <li>
+                    <h3>iPhone and iPad</h3>
+                    <p>iOS 15 or later, signed with your own Apple Account.</p>
+                    <div><a class="button tonal" href="https://github.com/Tamrakar182/Relay/blob/main/docs/INSTALL_IOS.md">Read the install guide</a></div>
+                </li>
+            </ul>
+            <p class="young">Relay is young. It hasn’t had an outside security review or been tried on a real mobile network, and the iPhone app has only run in the simulator. <a href="https://github.com/Tamrakar182/Relay/blob/main/PROGRESS.md">See what has been tested</a>.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>Apache 2.0. Not affiliated with Tailscale.</p>
+        <a class="button tonal" href="https://github.com/Tamrakar182/Relay">Source on GitHub</a>
+    </footer>
+    <script src="/public/js/app-relay.js"></script>
+</body>
+
+</html>

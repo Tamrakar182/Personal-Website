@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peephole: see your mobile app’s network traffic and databases</title>
+    <meta name="description" content="Network and database inspector for Android, iOS, React Native and Flutter apps. A desktop app, IDE plugins and an MCP server." />
+    <link rel="canonical" href="https://manjultamrakar.com.np/apps/peephole/" />
+    <meta name="theme-color" content="#acc18a" />
+    <link rel="icon" href="/public/apps/peephole/icon.webp" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png" />
+    <link rel="preload" href="/public/fonts/GoogleSansFlex.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/public/css/expressive.css" />
+    <link rel="stylesheet" href="/public/css/apps-shared.css" />
+    <link rel="stylesheet" href="/public/css/app-peephole.css" />
+    <link rel="expect" href="#hero-end" blocking="render" />
+    <script src="/public/js/apps-nav.js" data-page="peephole"></script>
+</head>
+
+<body>
+    <header class="hero">
+        <a class="back" href="/apps/" aria-label="Back to all apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" /></svg></a>
+        <div class="title">
+            <h1>Peephole</h1>
+            <div>
+                <p>See the network traffic and databases of your mobile app while it runs.</p>
+                <a class="button" href="#install">Install it</a>
+            </div>
+        </div>
+        <div class="demo">
+            <div class="handset">
+                <p>Your app</p>
+                <div>
+                    <button type="button" data-call="posts">Load posts<small>GET</small></button>
+                    <button type="button" data-call="countries">Search countries<small>GraphQL</small></button>
+                    <button type="button" data-call="chat">Send a message<small>WebSocket</small></button>
+                    <button type="button" data-call="broken">Open a missing page<small>404</small></button>
+                </div>
+            </div>
+            <div class="window">
+                <div class="bar"><b>Peephole</b><span>Sample app connected</span></div>
+                <div class="log">
+                    <div class="columns" aria-hidden="true"><span>Type</span><span>Status</span><span>Path</span><span>Time</span></div>
+                    <ol id="log" aria-label="Recorded calls"></ol>
+                </div>
+                <div class="body">
+                    <p id="call-title"></p>
+                    <pre id="call-body" tabindex="0"></pre>
+                </div>
+            </div>
+        </div>
+        <p class="note">Tap a button in the app and watch the call arrive. This demo uses made-up responses.</p>
+        <span id="hero-end"></span>
+    </header>
+
+    <main>
+        <section class="inspector">
+            <h2>Pick a call</h2>
+            <div class="split">
+                <div class="calls" role="tablist" aria-label="What Peephole shows" aria-orientation="vertical">
+                    <button type="button" role="tab" id="tab-response" aria-controls="panel-response" aria-selected="true" data-kind="rest"><code>GET</code><b>REST calls</b><span>/posts/1</span></button>
+                    <button type="button" role="tab" id="tab-graphql" aria-controls="panel-graphql" aria-selected="false" tabindex="-1" data-kind="graphql"><code>QUERY</code><b>GraphQL</b><span>Countries</span></button>
+                    <button type="button" role="tab" id="tab-websocket" aria-controls="panel-websocket" aria-selected="false" tabindex="-1" data-kind="ws"><code>WS</code><b>WebSockets</b><span>echo.websocket.org</span></button>
+                    <button type="button" role="tab" id="tab-database" aria-controls="panel-database" aria-selected="false" tabindex="-1" data-kind="db"><code>ROWS</code><b>Databases</b><span>sample.db</span></button>
+                    <button type="button" role="tab" id="tab-sql" aria-controls="panel-sql" aria-selected="false" tabindex="-1" data-kind="sql"><code>SQL</code><b>Your own SQL</b><span>SELECT … JOIN</span></button>
+                </div>
+                <div class="details">
+                <figure role="tabpanel" id="panel-response" aria-labelledby="tab-response">
+                    <figcaption>Headers, status, sizes and timing, with the JSON formatted and foldable. Copy any call as cURL or export a HAR file.</figcaption>
+                    <a href="/public/apps/peephole/response.webp"><img src="/public/apps/peephole/response.webp" width="2000" height="1211" loading="lazy" alt="Calls list with a formatted JSON response" /></a>
+                </figure>
+                <figure role="tabpanel" id="panel-graphql" aria-labelledby="tab-graphql" hidden>
+                    <figcaption>Operations are listed by name, with the formatted query and its variables.</figcaption>
+                    <a href="/public/apps/peephole/graphql.webp"><img src="/public/apps/peephole/graphql.webp" width="2000" height="1211" loading="lazy" alt="GraphQL tab with the formatted query and its variables" /></a>
+                </figure>
+                <figure role="tabpanel" id="panel-websocket" aria-labelledby="tab-websocket" hidden>
+                    <figcaption>Every frame sent and received, in order, as it happens.</figcaption>
+                    <a href="/public/apps/peephole/websocket.webp"><img src="/public/apps/peephole/websocket.webp" width="2000" height="1211" loading="lazy" alt="WebSocket messages with sent and received frames" /></a>
+                </figure>
+                <figure role="tabpanel" id="panel-database" aria-labelledby="tab-database" hidden>
+                    <figcaption>Browse, search and edit Room, SwiftData, Core Data and SQLite while the app runs. JSON cells open beside the table.</figcaption>
+                    <a href="/public/apps/peephole/database.webp"><img src="/public/apps/peephole/database.webp" width="2000" height="914" loading="lazy" alt="Rows of a table with a JSON cell shown formatted" /></a>
+                </figure>
+                <figure role="tabpanel" id="panel-sql" aria-labelledby="tab-sql" hidden>
+                    <figcaption>Run several statements in one transaction. An error rolls them all back.</figcaption>
+                    <a href="/public/apps/peephole/sql.webp"><img src="/public/apps/peephole/sql.webp" width="2000" height="914" loading="lazy" alt="SQL console with a joined result" /></a>
+                </figure>
+                </div>
+            </div>
+        </section>
+
+        <section class="works">
+            <h2>Works with your app</h2>
+            <div class="table" tabindex="0" role="region" aria-label="Supported apps">
+                <table>
+                    <thead><tr><th scope="col">App</th><th scope="col">Records</th><th scope="col">Databases</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row"><a href="https://github.com/Tamrakar182/PeepHole#android">Android</a></th><td>OkHttp, Retrofit, Apollo, Ktor</td><td>Room, SQLite</td></tr>
+                        <tr><th scope="row"><a href="https://github.com/Tamrakar182/PeepHole#ios">iOS</a></th><td>URLSession, Alamofire</td><td>SwiftData, Core Data, SQLite</td></tr>
+                        <tr><th scope="row"><a href="https://github.com/Tamrakar182/PeepHole#kotlin-multiplatform">Kotlin Multiplatform</a></th><td>Ktor</td><td>Room, SQLite on Android</td></tr>
+                        <tr><th scope="row"><a href="https://github.com/Tamrakar182/PeepHole#react-native-and-expo">React Native and Expo</a></th><td>fetch, axios, WebSocket</td><td>Not yet</td></tr>
+                        <tr><th scope="row"><a href="https://github.com/Tamrakar182/PeepHole#flutter">Flutter</a></th><td>http, dio, WebSocket</td><td>SQLite on Android</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="install" id="install">
+            <h2>Look from wherever you work</h2>
+            <ul>
+                <li><h3>macOS</h3><p>Apple silicon</p><button class="command" type="button" data-copy="brew install --cask tamrakar182/tap/peephole-app"><code>brew install --cask tamrakar182/tap/peephole-app</code><span data-copy-label>Copy</span></button></li>
+                <li><h3>Windows</h3><p>x64, installer or portable</p><a class="button tonal" href="https://github.com/Tamrakar182/PeepHole/releases/latest">Download for Windows</a></li>
+                <li><h3>Android Studio and IntelliJ IDEA</h3><p>2025.3 or newer</p><a class="button tonal" href="https://plugins.jetbrains.com/plugin/36219-peephole">Open JetBrains Marketplace</a></li>
+                <li><h3>VS Code</h3><p>1.100 or newer</p><button class="command" type="button" data-copy="code --install-extension manjul-tamrakar.peephole"><code>code --install-extension manjul-tamrakar.peephole</code><span data-copy-label>Copy</span></button></li>
+                <li><h3>Coding agents</h3><p>An MCP server that lists calls and queries databases, read-only by default</p><button class="command" type="button" data-copy="brew install tamrakar182/tap/peephole-mcp"><code>brew install tamrakar182/tap/peephole-mcp</code><span data-copy-label>Copy</span></button></li>
+            </ul>
+            <p>Then <a href="https://github.com/Tamrakar182/PeepHole#2-add-the-library-to-your-app">add the library to your app</a>. Traffic goes straight from your device to your computer, never through logcat.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>MIT licence.</p>
+        <a class="button tonal" href="https://github.com/Tamrakar182/PeepHole">Source on GitHub</a>
+    </footer>
+    <script src="/public/js/app-peephole.js"></script>
+</body>
+
+</html>
