@@ -515,16 +515,25 @@ kbd {
 }
 
 @media (max-width: 1239px) {
+    .tabs {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.8rem 8px;
+        padding-left: var(--edge);
+    }
+
     .tab {
-        flex: none;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.3rem;
+        height: 4.1rem;
+        padding: 0 2px;
+        font-size: max(10.5px, 0.78rem);
+        line-height: 1.2;
+        letter-spacing: 0.03em;
     }
 
-    .tab[aria-selected="true"] {
-        flex: 1;
-        max-width: 16rem;
-    }
-
-    .tab:not([aria-selected="true"]) span {
+    .tab[aria-selected="true"]::before {
         display: none;
     }
 }
@@ -559,17 +568,17 @@ kbd {
 
 @media (max-width: 680px) {
     .tabs {
-        gap: 6px;
-        padding: 1rem var(--edge) 2.7rem;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 0.8rem 6px;
+        padding: 1.2rem var(--edge) 2.7rem;
     }
 
     .tab {
-        height: 2.9rem;
-        padding: 0 0.45rem;
+        grid-column: span 3;
     }
 
-    .tab[aria-selected="true"]::before {
-        display: none;
+    .tab:nth-child(n + 5) {
+        grid-column: span 4;
     }
 
     .stage {
@@ -590,22 +599,6 @@ kbd {
 
     .item {
         min-height: 3.1rem;
-    }
-}
-
-@media (max-width: 420px) {
-    .tabs {
-        gap: 4px;
-    }
-
-    .tab {
-        padding: 0 0.2rem;
-        font-size: 0.9rem;
-        letter-spacing: 0.02em;
-    }
-
-    .tab svg {
-        width: 1.2rem;
     }
 }
 
